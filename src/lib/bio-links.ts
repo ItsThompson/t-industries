@@ -62,7 +62,7 @@ export const BIO_LINKS = {
 
 export const BIO_OLD_SITE_ACTION = {
   target: "old-site",
-  label: "Old Site / First Build",
+  label: "Old Site / First Website",
   accent: ACCENTS.secondary100,
   url: "https://itsthompson.github.io/personal-website/",
   heading: "THE FIRST WEBSITE",

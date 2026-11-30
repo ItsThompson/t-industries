@@ -6,7 +6,7 @@ import type { OldSiteSpec } from "$lib/bio-links";
 
 const ACTION: OldSiteSpec = {
   target: "old-site",
-  label: "Old Site / First Build",
+  label: "Old Site / First Website",
   accent: "#FF6363",
   url: "https://itsthompson.github.io/personal-website/",
   heading: "THE FIRST WEBSITE",
@@ -55,7 +55,7 @@ describe("OldSiteModal", () => {
 
   it("captions the modal with the label from the note", () => {
     const { container } = renderModal();
-    expect(container.textContent).toContain("OLD SITE / FIRST BUILD");
+    expect(container.textContent).toContain("OLD SITE / FIRST WEBSITE");
   });
 
   it("frames the live copy of the site", () => {
