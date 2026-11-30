@@ -19,8 +19,15 @@ describe('WorkEntry', () => {
 
     expect(container.textContent).toContain(EXPERIENCE.role);
     expect(container.textContent).toContain(
-      `${EXPERIENCE.startDate} to ${EXPERIENCE.endDate}`,
+      'Sep 2025 to Sep 2026',
     );
+  });
+
+  it('formats changed ISO months when the entry receives new props', async () => {
+    const view = render(WorkEntry, { props: { experience: EXPERIENCE } });
+    await view.rerender({ experience: { ...EXPERIENCE, startMonthIso: '2030-01', endMonthIso: '2031-02' } });
+    expect(view.container.textContent).toContain('Jan 2030 to Feb 2031');
+    expect(view.container.textContent).not.toContain('Sep 2025 to Sep 2026');
   });
 
   it('renders the highlight line the canvas promises', () => {

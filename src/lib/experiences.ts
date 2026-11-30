@@ -4,8 +4,8 @@ export interface Experience {
   id: string;
   company: string;
   role: string;
-  startDate: string;
-  endDate: string;
+  startMonthIso: string;
+  endMonthIso: string;
   description: string;
   accent: string;
   highlight: boolean;
@@ -20,8 +20,8 @@ export const experiences: Experience[] = [
     accent: ACCENTS.amazon,
     company: "Amazon (Veeqo)",
     role: "Front-End Engineer",
-    startDate: "Sep 2025",
-    endDate: "Sep 2026",
+    startMonthIso: "2025-09",
+    endMonthIso: "2026-09",
     highlight: true,
     highlightSummary:
       "Cut frontend build times by 82% and page latency by 75%. Delivered 5 React settings pages to 50,000+ sellers with zero rollbacks.",
@@ -33,8 +33,8 @@ export const experiences: Experience[] = [
     accent: ACCENTS.criisp,
     company: "University of Bath CRIISP",
     role: "Research Assistant",
-    startDate: "Aug 2024",
-    endDate: "Sep 2025",
+    startMonthIso: "2024-08",
+    endMonthIso: "2025-09",
     highlight: true,
     highlightSummary:
       "Cut SEM creation time by 30% by improving academic paper retrieval UX and optimizing Firebase queries.",
@@ -46,8 +46,8 @@ export const experiences: Experience[] = [
     accent: ACCENTS.msd,
     company: "MSD",
     role: "MLOps Intern, GenAI",
-    startDate: "Jun 2024",
-    endDate: "Jul 2024",
+    startMonthIso: "2024-06",
+    endMonthIso: "2024-07",
     highlight: true,
     highlightSummary:
       "Cut document processing time by 48% with a RAG pipeline capable of processing 10,000 documents concurrently.",
@@ -59,8 +59,8 @@ export const experiences: Experience[] = [
     accent: ACCENTS.primary,
     company: "Coding For All",
     role: "Co-Founder",
-    startDate: "Sep 2021",
-    endDate: "Dec 2023",
+    startMonthIso: "2021-09",
+    endMonthIso: "2023-12",
     highlight: false,
     description:
       "Founded a programming education initiative, designing 2 curriculums teaching programmatic thinking and web development to ~20 students over 3 terms, and mentoring 3 student teachers into leadership roles.",
@@ -70,8 +70,8 @@ export const experiences: Experience[] = [
     accent: ACCENTS.primary,
     company: "Coding For Good",
     role: "Project Manager & Engineer",
-    startDate: "Dec 2021",
-    endDate: "Feb 2023",
+    startMonthIso: "2021-12",
+    endMonthIso: "2023-02",
     highlight: false,
     description:
       "Led a team of 6 engineers to deliver a MERN app that algorithmically curated music for dementia patients, achieving 85% user satisfaction. Improved project completion rate by 25% across 5 concurrent projects involving 40 students.",

@@ -1,6 +1,7 @@
 <script lang="ts">
     import { experienceAnchorId, type HighlightedExperience } from '$lib/experiences';
     import { canvasBandStyle } from '$lib/canvas';
+    import { formatMonthIso } from '$lib/iso-month';
 
     export let experience: HighlightedExperience;
     export let marked = false;
@@ -15,7 +16,7 @@
 >
     <h3 class="text-lg font-medium">{experience.company}</h3>
     <p class="mb-1.5 mt-0.5 text-sm text-canvas-muted">
-        {experience.role} &middot; {experience.startDate} to {experience.endDate}
+        {experience.role} &middot; {formatMonthIso(experience.startMonthIso)} to {formatMonthIso(experience.endMonthIso)}
     </p>
     <p class="text-base font-light leading-relaxed">{experience.highlightSummary}</p>
 </article>

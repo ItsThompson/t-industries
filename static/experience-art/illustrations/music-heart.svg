@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" color="#D74D4D">
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <g class="heart" transform="rotate(-12 20 46)">
+        <path d="M20 64C15 58 4 49 4 39C4 30 14 27 20 36C26 26 36 29 36 39C36 49 26 58 20 64Z" />
+    </g>
+    <g class="music-notes" transform="rotate(12 62 31)">
+        <path d="M56 42V18L72 14V37 M56 23L72 19" />
+        <ellipse cx="51" cy="44" rx="5" ry="3.5" transform="rotate(-19 51 44)" />
+        <ellipse cx="67" cy="39" rx="5" ry="3.5" transform="rotate(-19 67 39)" />
+    </g>
+  </g>
+</svg>
