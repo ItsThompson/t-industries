@@ -7,7 +7,7 @@ import { BIO_NAME } from '$lib/bio';
 import { ETHOS_ITEMS } from '$lib/ethos';
 import { highlights } from '$lib/experiences';
 import type { PinnedProject } from '$lib/github';
-import { hexToRgbTriplet, canvasBandColor } from '$lib/canvas';
+import { hexToRgbTriplet, canvasBandColor } from '$lib/canvas-style';
 
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(['First topic', 'Second topic'])));

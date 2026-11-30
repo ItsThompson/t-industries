@@ -3,8 +3,8 @@
     import { afterNavigate } from '$app/navigation';
     import { base } from '$app/paths';
     import { CANVAS_PATH } from '$lib/routes';
-    import Seo from '../../../components/Seo.svelte';
-    import { ExperienceTimeline } from '../../../components/canvas/experience-timeline';
+    import { Seo } from '../../../components/seo';
+    import { ExperienceTimeline } from '../../../components/experience-timeline';
 
     let timeline: ExperienceTimeline;
 

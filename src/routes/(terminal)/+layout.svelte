@@ -1,13 +1,13 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { afterNavigate } from "$app/navigation";
-    import Navbar from "../../components/NavBar.svelte";
-    import Footer from "../../components/Footer.svelte";
-    import ToastHost from "../../components/toast/ToastHost.svelte";
-    import CRTBackground from "../../components/shader/CRTBackground.svelte";
-    import PipesBackground from "../../components/PipesBackground.svelte";
+    import { NavBar as Navbar } from "../../components/terminal/navigation";
+    import { Footer } from "../../components/terminal/footer";
+    import { ToastHost } from "../../components/terminal/toast";
+    import { CRTBackground } from "../../components/terminal/crt-background";
+    import { PipesBackground } from "../../components/terminal/pipes-background";
     import { observeViewportWidth } from "$lib/viewport";
-    import { syncCanvasOriginToast } from "$lib/toasts";
+    import { syncCanvasOriginToast } from "$lib/terminal/toasts";
     import "../../terminal.css";
 
     let scrollRegion: HTMLDivElement;

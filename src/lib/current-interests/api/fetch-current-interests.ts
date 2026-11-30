@@ -1,4 +1,4 @@
-import { RND_API_ENDPOINT } from '$lib/bio';
+import { RND_API_ENDPOINT } from '../constants';
 import { isCurrentInterests } from '../validation';
 
 export async function fetchCurrentInterests(

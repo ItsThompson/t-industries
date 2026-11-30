@@ -1,10 +1,9 @@
 <script lang="ts">
-    import type { PageMode } from '$lib/canvas';
-    import { cardAppearanceFor } from './appearance';
-    import type { NoteCard } from './types';
+    import { lastingPhraseAppearance } from './appearance';
+    import type { NoteCard, PhraseAppearance } from './types';
 
     export let card: NoteCard;
-    export let mode: PageMode = 'terminal';
+    export let appearance: PhraseAppearance = lastingPhraseAppearance;
     export let accent: string;
     export let id: string;
     export let activatable: boolean;
@@ -14,8 +13,8 @@
 
     let root: HTMLElement;
 
-    $: appearance = cardAppearanceFor(mode, { accent });
-    $: classes = `${appearance.classes} ${open ? 'visible' : 'invisible'}`;
+    $: cardAppearance = appearance.card({ accent });
+    $: classes = `${cardAppearance.classes} ${open ? 'visible' : 'invisible'}`;
 
     export function measure(): DOMRect {
         return root.getBoundingClientRect();
@@ -27,11 +26,11 @@
     {id}
     role="tooltip"
     class={classes}
-    style={appearance.style}
+    style={cardAppearance.style}
     style:left="{left}px"
     style:top="{top}px"
 >
-    <span class={appearance.labelClasses} style={appearance.labelStyle}>{card.label}</span>
+    <span class={cardAppearance.labelClasses} style={cardAppearance.labelStyle}>{card.label}</span>
     <!-- Rendered only while open so the image is never fetched on page load. -->
     {#if card.media && open}
         <img
@@ -44,9 +43,9 @@
         />
     {/if}
     {#if card.note}
-        <span class={appearance.noteClasses}>{card.note}</span>
+        <span class={cardAppearance.noteClasses}>{card.note}</span>
     {/if}
     {#if card.hint}
-        <span class={appearance.hintClasses}>{card.hint}{#if activatable} &#8629;{/if}</span>
+        <span class={cardAppearance.hintClasses}>{card.hint}{#if activatable} &#8629;{/if}</span>
     {/if}
 </span>

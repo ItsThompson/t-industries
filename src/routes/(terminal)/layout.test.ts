@@ -10,7 +10,7 @@ import {
 	triggerAfterNavigate
 } from '$lib/__mocks__/app-navigation';
 import { resetPageRoute, setPageUrl } from '$lib/__mocks__/app-stores';
-import { clearToasts } from '$lib/toasts';
+import { clearToasts } from '$lib/terminal/toasts';
 
 function getScrollRegion(container: HTMLElement): HTMLElement {
 	const region = container.querySelector<HTMLElement>('.overflow-y-auto');

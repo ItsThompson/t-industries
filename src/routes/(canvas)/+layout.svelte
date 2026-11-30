@@ -1,6 +1,6 @@
 <script lang="ts">
     import { base } from '$app/paths';
-    import { CANVAS_GRAIN_OPACITY } from '$lib/canvas';
+    import { CANVAS_GRAIN_OPACITY } from '$lib/canvas-style';
     import {
         GOOGLE_FONTS_ORIGIN,
         GOOGLE_FONTS_STATIC_ORIGIN,

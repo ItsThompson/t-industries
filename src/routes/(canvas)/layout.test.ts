@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 import CanvasLayout from './+layout.svelte';
-import { CANVAS_GRAIN_OPACITY } from '$lib/canvas';
+import { CANVAS_GRAIN_OPACITY } from '$lib/canvas-style';
 import { THEME_COLORS } from '$lib/theme';
 
 function headHrefs(): string[] {

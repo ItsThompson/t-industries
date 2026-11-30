@@ -1,15 +1,15 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import { base } from '$app/paths';
-    import BioDescription from '../../components/BioDescription.svelte';
+    import { BioDescription, createBioActions } from '../../components/bio';
     import { InlinePhrase, type PhraseAction } from '../../components/inline-phrase';
-    import Seo from '../../components/Seo.svelte';
-    import { OpeningComposition, MarginObjects } from '../../components/canvas/decorations';
-    import SocialRow from '../../components/canvas/SocialRow.svelte';
-    import WorkArrow from '../../components/canvas/WorkArrow.svelte';
-    import WorkEntry from '../../components/canvas/WorkEntry.svelte';
-    import { CurrentInterests } from '../../components/canvas/current-interests';
-    import type { BioWorkId } from '../../components/bio-actions';
+    import { Seo } from '../../components/seo';
+    import { OpeningComposition, MarginObjects } from '../../components/decorations';
+    import { SocialRow } from '../../components/social-row';
+    import { WorkArrow } from '../../components/work-arrow';
+    import { WorkEntry } from '../../components/work-entry';
+    import { CurrentInterests } from '../../components/current-interests';
+    import type { BioWorkId } from '../../components/bio';
     import { ACCENTS } from '$lib/accents';
     import { highlightHref } from '$lib/deep-links';
     import { ETHOS_ITEMS } from '$lib/ethos';
@@ -19,7 +19,7 @@
         CANVAS_BAND_CLASSES,
         CANVAS_PROSE_CLASSES,
         canvasBandStyle
-    } from '$lib/canvas';
+    } from '$lib/canvas-style';
     import { proseSeparatorAfter } from '$lib/prose';
     import { CANVAS_EXPERIENCE_PATH, terminalPath, TERMINAL_PATH } from '$lib/routes';
     import { withCanvasOrigin } from '$lib/canvas-origin';
@@ -89,15 +89,14 @@
         <OpeningComposition>
             <h1 class="intro-heading text-4xl font-medium leading-tight tracking-[-0.012em]">
                 <span class="block font-normal text-canvas-muted">Hi, my name is</span>
-                <InlinePhrase action={terminalPhrase} mode="canvas">Thompson Tong</InlinePhrase>
+                <InlinePhrase action={terminalPhrase}>Thompson Tong</InlinePhrase>
             </h1>
         </OpeningComposition>
 
         <div class="canvas-text space-y-4">
             <BioDescription
-                mode="canvas"
                 class={CANVAS_PROSE_CLASSES}
-                onJumpToWork={handleWorkJump}
+                actions={createBioActions(handleWorkJump)}
             />
             <CurrentInterests />
             {#if data.projects.length > 0}
