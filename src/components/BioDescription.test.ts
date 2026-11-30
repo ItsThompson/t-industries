@@ -2,7 +2,6 @@ import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { render, cleanup, fireEvent } from "@testing-library/svelte";
 import { tick } from "svelte";
 import BioDescription from "./BioDescription.svelte";
-import { ACCENTS } from "$lib/accents";
 
 function findLink(container: HTMLElement, text: string): HTMLAnchorElement {
   const link = Array.from(container.querySelectorAll("a")).find((candidate) =>
@@ -53,7 +52,7 @@ describe("BioDescription", () => {
 
     expect(prose).toContain("3 continents, which");
     expect(prose).toContain("placement at Amazon, and");
-    expect(prose).toContain("first principles, whether");
+    expect(prose).not.toContain("first principles");
     expect(prose).not.toMatch(/ [,.;:]/);
   });
 
@@ -74,19 +73,15 @@ describe("BioDescription", () => {
     ).toBe("/terminal/experience?highlight=criisp");
   });
 
-  it("links first-principles curiosity to the continuous learning row", () => {
+  it("removes the curiosity paragraph from the shared bio", () => {
     const { container } = render(BioDescription);
-
-    expect(
-      findLink(container, "systems work from first principles").getAttribute(
-        "href",
-      ),
-    ).toBe("/terminal/ethos?highlight=continuous-learning");
+    expect(container.textContent).not.toContain("I'm deeply curious");
+    expect(container.querySelectorAll("p")).toHaveLength(1);
   });
 
-  it("renders exactly the four interactive links", () => {
+  it("retains the three named work links", () => {
     const { container } = render(BioDescription);
-    expect(container.querySelectorAll("a")).toHaveLength(4);
+    expect(container.querySelectorAll("a")).toHaveLength(3);
   });
 
   it("colors each link with its organization accent", () => {
@@ -102,9 +97,6 @@ describe("BioDescription", () => {
       findLink(container, "programming research assistant for CRIISP").style
         .color,
     ).toBe("rgb(171, 219, 250)");
-    expect(
-      findLink(container, "systems work from first principles").style.color,
-    ).toBe("rgb(255, 99, 99)");
   });
 
   it("describes every link with a tooltip that exists in the document", () => {
@@ -173,7 +165,7 @@ describe("BioDescription", () => {
 
   it("closes the note on Escape without leaving the page", async () => {
     const { container } = render(BioDescription);
-    const link = findLink(container, "systems work from first principles");
+    const link = findLink(container, "LLMOps at MSD");
 
     await fireEvent.focus(link);
     await tick();
@@ -243,10 +235,6 @@ describe("BioDescription", () => {
     expect(tooltipFor(link).className).toContain("invisible");
   });
 
-  it("uses the ethos accent for the first-principles note", () => {
-    expect(ACCENTS.primary).toBe("#FF6363");
-  });
-
   describe("canvas mode", () => {
     function renderCanvas() {
       return render(BioDescription, { props: { mode: "canvas" } });
@@ -311,12 +299,10 @@ describe("BioDescription", () => {
       expect(open).toHaveLength(0);
     });
 
-    it("leaves the first-principles curiosity pointing at the ethos page, marked as leaving the canvas", () => {
+    it("also removes the curiosity paragraph in canvas mode", () => {
       const { container } = renderCanvas();
-
-      expect(
-        findTrigger(container, "systems work from first principles").getAttribute("href"),
-      ).toBe("/terminal/ethos?highlight=continuous-learning&from=canvas");
+      expect(container.textContent).not.toContain("I'm deeply curious");
+      expect(container.querySelectorAll("p")).toHaveLength(1);
     });
 
     it("keeps the cities phrase off the map, since the page has no map", () => {
@@ -374,7 +360,7 @@ describe("BioDescription", () => {
         container.querySelectorAll<HTMLElement>('a, span[tabindex="0"]'),
       );
 
-      expect(phrases).toHaveLength(6);
+      expect(phrases).toHaveLength(5);
       for (const trigger of phrases) {
         expect(trigger.className).toContain("rgba(var(--band)");
         expect(trigger.className).not.toContain("border-dotted");

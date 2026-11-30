@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 import type { ComponentType } from 'svelte';
 import CanvasPage from './(canvas)/+page.svelte';
+import CanvasExperiencePage from './(canvas)/experience/+page.svelte';
 import TerminalPage from './(terminal)/terminal/+page.svelte';
 import ExperiencePage from './(terminal)/terminal/experience/+page.svelte';
 import ProjectsPage from './(terminal)/terminal/projects/+page.svelte';
@@ -23,6 +24,12 @@ const ROUTES: RouteCase[] = [
 		props: { data: { projects: [] } },
 		path: '/(canvas)',
 		expectedHeading: BIO_NAME
+	},
+	{
+		component: CanvasExperiencePage,
+		props: {},
+		path: '/(canvas)/experience',
+		expectedHeading: 'Experience'
 	},
 	{
 		component: TerminalPage,

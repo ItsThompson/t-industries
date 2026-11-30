@@ -8,6 +8,7 @@
     import SocialRow from '../../components/canvas/SocialRow.svelte';
     import WorkArrow from '../../components/canvas/WorkArrow.svelte';
     import WorkEntry from '../../components/canvas/WorkEntry.svelte';
+    import { CurrentInterests } from '../../components/canvas/current-interests';
     import type { BioWorkId } from '../../components/bio-actions';
     import { ACCENTS } from '$lib/accents';
     import { highlightHref } from '$lib/deep-links';
@@ -20,7 +21,7 @@
         canvasBandStyle
     } from '$lib/canvas';
     import { proseSeparatorAfter } from '$lib/prose';
-    import { terminalPath, TERMINAL_PATH } from '$lib/routes';
+    import { CANVAS_EXPERIENCE_PATH, terminalPath, TERMINAL_PATH } from '$lib/routes';
     import { withCanvasOrigin } from '$lib/canvas-origin';
     import type { PageData } from './$types';
 
@@ -98,6 +99,7 @@
                 class={CANVAS_PROSE_CLASSES}
                 onJumpToWork={handleWorkJump}
             />
+            <CurrentInterests />
             {#if data.projects.length > 0}
                 <p class={CANVAS_PROSE_CLASSES}>
                     I built
@@ -127,7 +129,7 @@
                 <WorkEntry {experience} marked={markedId === experience.id} />
             {/each}
             <a
-                href={withCanvasOrigin(`${base}${terminalPath('experience')}`)}
+                href={`${base}${CANVAS_EXPERIENCE_PATH}`}
                 class="mt-2 inline-block border-b-2 border-primary/55 pb-px text-[0.9375rem] font-medium transition-colors duration-150 hover:border-primary focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-canvas-ink"
                 >View all experience</a
             >

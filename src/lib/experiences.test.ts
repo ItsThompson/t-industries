@@ -2,6 +2,20 @@ import { describe, it, expect } from 'vitest';
 import { experienceAnchorId, experiences, highlights } from './experiences';
 
 describe('experiences', () => {
+	it('keeps only canonical ISO months on experience records', () => {
+		expect(experiences.map(({ id, startMonthIso, endMonthIso }) => [id, startMonthIso, endMonthIso])).toEqual([
+			['amazon', '2025-09', '2026-09'],
+			['criisp', '2024-08', '2025-09'],
+			['msd', '2024-06', '2024-07'],
+			['coding-for-all', '2021-09', '2023-12'],
+			['coding-for-good', '2021-12', '2023-02']
+		]);
+		for (const experience of experiences) {
+			expect(experience).not.toHaveProperty('startDate');
+			expect(experience).not.toHaveProperty('endDate');
+		}
+	});
+
 	it('contains exactly 5 entries', () => {
 		expect(experiences).toHaveLength(5);
 	});
@@ -11,8 +25,8 @@ describe('experiences', () => {
 			| 'id'
 			| 'company'
 			| 'role'
-			| 'startDate'
-			| 'endDate'
+			| 'startMonthIso'
+			| 'endMonthIso'
 			| 'description'
 			| 'accent';
 
@@ -20,8 +34,8 @@ describe('experiences', () => {
 			'id',
 			'company',
 			'role',
-			'startDate',
-			'endDate',
+			'startMonthIso',
+			'endMonthIso',
 			'description',
 			'accent'
 		];
@@ -35,23 +49,13 @@ describe('experiences', () => {
 	});
 
 	it('entries are in reverse-chronological order by end date', () => {
-		const parseDate = (dateStr: string): Date => {
-			if (dateStr === 'Present') return new Date();
-			const [month, year] = dateStr.split(' ');
-			const monthIndex = new Date(`${month} 1, 2000`).getMonth();
-			return new Date(parseInt(year), monthIndex);
-		};
-
-		for (let i = 0; i < experiences.length - 1; i++) {
-			const currentEnd = parseDate(experiences[i].endDate);
-			const nextEnd = parseDate(experiences[i + 1].endDate);
-			expect(currentEnd.getTime()).toBeGreaterThanOrEqual(nextEnd.getTime());
-		}
+		const endMonths = experiences.map((experience) => experience.endMonthIso);
+		expect(endMonths).toEqual([...endMonths].sort().reverse());
 	});
 
 	it('first entry is Amazon (Veeqo) as the most recent role', () => {
 		expect(experiences[0].company).toBe('Amazon (Veeqo)');
-		expect(experiences[0].endDate).toBe('Sep 2026');
+		expect(experiences[0].endMonthIso).toBe('2026-09');
 	});
 
 	it('last entry is Coding For Good as the earliest role', () => {

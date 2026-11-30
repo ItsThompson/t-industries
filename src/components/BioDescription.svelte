@@ -55,13 +55,6 @@
     <InlinePhrase action={actions.work('criisp')} {mode}>programming research assistant for CRIISP</InlinePhrase> at the
     University of Bath.
 </p>
-<p class={className}>
-    I'm deeply curious about how <InlinePhrase action={actions.continuousLearning} {mode}
-        >systems work from first principles</InlinePhrase
-    >, whether that's foundational technology or bleeding-edge tooling. Understanding
-    what's happening under the hood means I get far more out of AI-assisted
-    development than most.
-</p>
 
 {#if openModal?.kind === 'map'}
     <CityMapModal restoreFocus={openModal.openedByKeyboard} onClose={closeModal} />

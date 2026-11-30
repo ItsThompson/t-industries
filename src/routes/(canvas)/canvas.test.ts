@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
-import { render, cleanup, fireEvent } from '@testing-library/svelte';
+import { render, cleanup, fireEvent, waitFor } from '@testing-library/svelte';
 import CanvasPage from './+page.svelte';
 import { resetPageRoute, setPageRoute } from '$lib/__mocks__/app-stores';
 import { ACCENTS } from '$lib/accents';
@@ -8,6 +8,11 @@ import { ETHOS_ITEMS } from '$lib/ethos';
 import { highlights } from '$lib/experiences';
 import type { PinnedProject } from '$lib/github';
 import { hexToRgbTriplet, canvasBandColor } from '$lib/canvas';
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(['First topic', 'Second topic'])));
+});
+afterEach(() => vi.unstubAllGlobals());
 
 function renderPage(projects: PinnedProject[] = []) {
   setPageRoute('/(canvas)');
@@ -53,7 +58,7 @@ describe('canvas', () => {
     const opening = container.querySelector('.intro-composition');
     const margins = container.querySelector('.margin-objects');
     const bio = projectSentence(container);
-    const work = container.querySelector('section');
+    const work = container.querySelector('section h2')?.parentElement;
 
     expect(opening?.querySelector('h1')?.textContent).toContain(BIO_NAME);
     expect(opening?.querySelectorAll('img')).toHaveLength(5);
@@ -71,9 +76,25 @@ describe('canvas', () => {
 
     expect(getByRole('heading', { level: 1 }).textContent).toContain(BIO_NAME);
     expect(getByRole('link', { name: 'View all experience' }).getAttribute('href')).toBe(
-      '/terminal/experience?from=canvas',
+      '/experience',
     );
     expect(workHeadings(container)).toHaveLength(3);
+  });
+
+  it('puts current interests directly before projects without the curiosity paragraph', async () => {
+    const { container, getByText } = renderPage(PROJECTS);
+    await waitFor(() => expect(container.querySelectorAll('.current-interests li')).toHaveLength(2));
+    const interests = getByText('My current interests include:').parentElement!;
+    expect(interests.nextElementSibling).toBe(projectSentence(container));
+    expect(Array.from(interests.querySelectorAll('li')).map((item) => item.textContent)).toEqual(['First topic', 'Second topic']);
+    expect(container.textContent).not.toContain("I'm deeply curious");
+    for (const role of highlights()) expect(container.textContent).toContain(role.highlightSummary);
+  });
+
+  it('shows interests even when there are no pinned projects', async () => {
+    const view = renderPage();
+    await view.findByText('My current interests include:');
+    expect(view.container.querySelectorAll('.current-interests li')).toHaveLength(2);
   });
 
   it('greets the reader once, so the page does not say hello twice', () => {
@@ -140,16 +161,16 @@ describe('canvas', () => {
       link.textContent?.includes('View all experience'),
     );
 
-    expect(viewAll?.getAttribute('href')).toBe('/terminal/experience?from=canvas');
+    expect(viewAll?.getAttribute('href')).toBe('/experience');
   });
 
-  it('marks every link that leaves the canvas, so each one offers the way back', () => {
+  it('marks every terminal-bound link, so each one offers the way back', () => {
     const { container } = renderPage();
     const leaving = Array.from(container.querySelectorAll('a')).filter((link) =>
-      link.getAttribute('href')?.startsWith('/'),
+      link.getAttribute('href')?.startsWith('/terminal'),
     );
 
-    expect(leaving).toHaveLength(6);
+    expect(leaving).toHaveLength(4);
     leaving.forEach((link) => expect(link.getAttribute('href')).toContain('from=canvas'));
   });
 
