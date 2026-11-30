@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMonthIso, isMonthIso } from './index';
+import { formatMonthIso, isMonthIso } from './iso-month';
 
 describe('ISO month display dates', () => {
   it.each([
