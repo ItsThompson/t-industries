@@ -127,7 +127,7 @@
     button:focus-visible, .flap:focus-visible { outline: 2px solid var(--timeline-ink); outline-offset: -5px; }
     @keyframes unfold { from { opacity: 0; transform: scaleY(.94); } to { opacity: 1; transform: none; } }
 
-    @media (min-width: 1024px) and (max-height: 720px) {
+    @media (min-width: 1024px) and (min-height: 561px) and (max-height: 720px) {
         .cover { grid-template-columns: minmax(0, 1fr) 38px; grid-template-rows: 1fr auto auto; gap: 4px 10px; padding: 12px 18px; }
         .icon { grid-column: 2; grid-row: 1; width: 36px; height: 36px; align-self: start; }
         .company { grid-column: 1; grid-row: 1; font-size: 20px; align-self: start; }
@@ -139,7 +139,7 @@
         .flap { padding: 10px 18px 20px; }
         .flap p { font-size: 15px; line-height: 1.55; }
     }
-    @media (max-width: 1023px) {
+    @media (max-width: 1023px), (max-height: 560px) {
         .stop { width: auto; height: auto; padding-bottom: 30px; --tape-angle: -.35deg; }
         .stop:nth-child(even) { --tape-angle: .35deg; }
         .paper, .below .paper { position: relative; top: auto; bottom: auto; max-height: none; }

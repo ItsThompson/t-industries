@@ -39,15 +39,11 @@
     header { padding: 22px 36px 12px; flex: none; }
     .back { font-size: 13px; text-decoration: none; }
     h1 { font-size: 32px; font-weight: 400; line-height: 1.2; letter-spacing: -.02em; margin: 15px 0 0; }
-    @media (min-width: 1024px) and (max-height: 720px) {
+    @media (min-width: 1024px) and (min-height: 561px) and (max-height: 720px) {
         header { padding-top: 12px; }
         h1 { margin-top: 8px; font-size: 27px; }
     }
-    @media (min-width: 1024px) and (max-height: 560px) {
-        header > div { display: flex; align-items: center; gap: 24px; }
-        h1 { margin: 0; }
-    }
-    @media (max-width: 1023px) {
+    @media (max-width: 1023px), (max-height: 560px) {
         .experience-page { height: auto; min-height: 100dvh; }
         header { padding: 28px 25px 10px; }
         h1 { font-size: 34px; margin: 25px 0 10px; }
