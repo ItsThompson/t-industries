@@ -19,6 +19,11 @@ async function fetchSitemap(): Promise<string> {
 }
 
 describe('sitemap.xml', () => {
+	it('includes the canvas places page once', async () => {
+		const locations = parseLocations(await fetchSitemap());
+		expect(locations.filter((location) => location === canonicalUrl('/places'))).toHaveLength(1);
+	});
+
 	it('serves XML so crawlers parse it instead of guessing', async () => {
 		const response = await GET({} as Parameters<typeof GET>[0]);
 		const body = await response.text();

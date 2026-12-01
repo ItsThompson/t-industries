@@ -78,8 +78,8 @@ describe('canvas interactions', () => {
         expect(declarationsFor('.canvas-band:hover')['background-color']).toBe('rgba(var(--band), var(--band-alpha-hover))');
     });
 
-    it('underlines canvas work links before hover without changing text color', () => {
-        const treatment = resolvedTreatment('.canvas-band.canvas-work-link');
+    it.each(['canvas-work-link', 'canvas-page-link'])('underlines %s before hover without changing text color', className => {
+        const treatment = resolvedTreatment(`.canvas-band.${className}`);
 
         expect(treatment).toMatchObject({
             'text-decoration-line': 'underline',
@@ -96,6 +96,15 @@ describe('canvas interactions', () => {
             'font-size': '0.75em',
         });
         expect(declarationsFor('.canvas-work-link::after')).toEqual({});
+        expect(declarationsFor('.canvas-band::after')).toEqual({});
+    });
+
+    it('adds a decorative right arrow to page links without separating it from the last word', () => {
+        expect(resolvedTreatment('.canvas-band.canvas-page-link::after')).toMatchObject({
+            content: "'\\2060\\00a0\\2192' / ''",
+            'font-size': '0.75em',
+        });
+        expect(declarationsFor('.canvas-page-link::after')).toEqual({});
         expect(declarationsFor('.canvas-band::after')).toEqual({});
     });
 

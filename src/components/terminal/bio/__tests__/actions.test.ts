@@ -121,12 +121,12 @@ describe('bio action contracts', () => {
             expect(cardOf(years).media?.staticAssetPathWithDeployBase).toBe('/old-site.png');
         });
 
-        it('keeps the places phrase inert, since the page has no map', () => {
+        it('links the canvas places phrase to the dedicated page', () => {
             const places = canvas().places;
 
-            expect(places.kind).toBe('describe');
+            expect(places.kind).toBe('navigate');
             expect(activateOf(places)).toBeUndefined();
-            expect(hrefOf(places)).toBeUndefined();
+            expect(hrefOf(places)).toBe('/places');
             expect(cardOf(places).hint).toBeUndefined();
         });
 

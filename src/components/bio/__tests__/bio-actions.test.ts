@@ -2,7 +2,16 @@ import { describe, expect, it, vi } from 'vitest';
 import { createBioActions } from '..';
 import { OLD_SITE_NOTE } from '$lib/bio';
 
+vi.mock('$app/paths', () => ({ base: '/deployed' }));
+
 describe('lasting bio actions', () => {
+    it('uses a real places link with the deployment base', () => {
+        const action = createBioActions().places;
+        if (action.kind !== 'navigate') throw new Error('Expected a places link');
+        expect(action.href).toBe('/deployed/places');
+        expect(action.onActivate).toBeUndefined();
+    });
+
     it('uses shared screenshot metadata without opening a terminal modal', () => {
         const action = createBioActions().years;
         expect(action.kind).toBe('describe');

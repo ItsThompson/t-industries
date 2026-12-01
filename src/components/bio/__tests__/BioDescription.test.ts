@@ -91,10 +91,12 @@ describe("shared bio prose", () => {
       const { container } = renderCanvas();
       const links = container.querySelectorAll("a");
 
-      expect(links).toHaveLength(3);
+      expect(links).toHaveLength(4);
       for (const link of links) {
-        expect(link.classList.contains("canvas-work-link")).toBe(true);
         expect(link.classList.contains("canvas-band")).toBe(true);
+      }
+      for (const text of ["placement at Amazon", "LLMOps at MSD", "programming research assistant for CRIISP"]) {
+        expect(findLink(container, text).classList.contains("canvas-work-link")).toBe(true);
       }
       expect(container.querySelectorAll(".canvas-work-link")).toHaveLength(3);
       for (const note of container.querySelectorAll("[aria-describedby]")) {
@@ -123,12 +125,14 @@ describe("shared bio prose", () => {
       expect(container.querySelectorAll("p")).toHaveLength(1);
     });
 
-    it("keeps the cities phrase off the map, since the page has no map", () => {
+    it("marks the unchanged cities phrase as a page link without work-link cues", () => {
       const { container } = renderCanvas();
-      const trigger = findTrigger(container, "8 different cities");
+      const trigger = findLink(container, "8 different cities across 3 continents");
 
-      expect(trigger.tagName).toBe("SPAN");
-      expect(trigger.hasAttribute("href")).toBe(false);
+      expect(trigger.getAttribute("href")).toBe("/places");
+      expect(trigger.textContent).toBe("8 different cities across 3 continents");
+      expect(trigger.classList.contains("canvas-page-link")).toBe(true);
+      expect(trigger.classList.contains("canvas-work-link")).toBe(false);
       expect(trigger.hasAttribute("role")).toBe(false);
     });
 
@@ -146,8 +150,10 @@ describe("shared bio prose", () => {
 
     it("opens no modal when the cities phrase is clicked", async () => {
       const { container } = renderCanvas();
+      const link = findLink(container, "8 different cities");
+      link.addEventListener('click', (event) => event.preventDefault(), { once: true });
 
-      await fireEvent.click(findTrigger(container, "8 different cities"));
+      await fireEvent.click(link);
       await tick();
 
       expect(container.querySelector('[role="dialog"]')).toBeNull();

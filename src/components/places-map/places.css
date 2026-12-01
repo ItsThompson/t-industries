@@ -1,0 +1,132 @@
+.places-page {
+    --raised: var(--color-canvas-raised);
+    --map-paper: #e4eff0;
+    --map-water: #e1edef;
+    --map-land: #c1d6d6;
+    --map-line: #88a8aa;
+    --map-grid: #7eaaab30;
+    --mark: #a93532;
+    --ink: var(--color-canvas-ink);
+    --muted: var(--color-canvas-muted);
+    color: var(--ink);
+    line-height: normal;
+}
+:where(.places-page) button,:where(.places-page) a { -webkit-tap-highlight-color:transparent; }
+:where(.places-page) button { font:inherit; color:inherit; border:0; cursor:pointer; }
+:where(.places-page) button:focus-visible,:where(.places-page) a:focus-visible { outline:2px solid var(--mark); outline-offset:4px; }
+:where(.places-page) [hidden] { display:none!important; }
+:where(.places-page) .cluster-popover { z-index:20; }
+.places-page { max-width:1440px; margin:0 auto; padding:32px 48px 24px; min-height:100dvh; display:grid; grid-template-columns:minmax(0,1fr) 180px; gap:0 36px; align-content:start; }
+:where(.places-page) .page-header,:where(.places-page) .page-footer { grid-column:1/-1; }
+:where(.places-page) .page-header { margin-bottom:37px; }
+:where(.places-page) .back-link { color:var(--muted); font-size:12px; text-decoration:none; }
+:where(.places-page) .back-link:hover { color:var(--ink); }
+:where(.places-page) .page-title-row { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-top:28px; }
+:where(.places-page) h1 { font-size:42px; font-weight:400; letter-spacing:-.04em; line-height:1.1; margin:0; }
+:where(.places-page) .place-count { display:flex; gap:23px; font-size:11px; font-weight:300; padding-bottom:3px; }
+:where(.places-page) .place-count span { white-space:nowrap; }
+:where(.places-page) .place-count strong { font-size:27px; font-weight:400; display:block; line-height:1.15; }
+:where(.places-page) .geography { min-width:0; }
+:where(.places-page) .map-composition { position:relative; }
+:where(.places-page) .map-board { background:var(--map-water); padding:14px 17px; position:relative; transform:rotate(-.7deg); box-shadow:1px 4px 3px #233d3520,0 12px 25px #233d3510; }
+:where(.places-page) .map-board::before,:where(.places-page) .map-board::after { content:''; position:absolute; width:90px; height:26px; top:-10px; background:repeating-linear-gradient(90deg,#c8b68d45 0 3px,#eadbb680 3px 5px); clip-path:polygon(0 0,100% 3%,98% 20%,100% 45%,98% 65%,100% 80%,98% 100%,0 97%,2% 80%,0 60%,2% 40%,0 20%); z-index:7; pointer-events:none; }
+:where(.places-page) .map-board::before { left:-22px; transform:rotate(-25deg); }
+:where(.places-page) .map-board::after { right:-24px; transform:rotate(22deg); }
+:where(.places-page) .map-drawing { position:relative; width:100%; aspect-ratio:var(--map-ratio); }
+:where(.places-page) .map-drawing svg { display:block; position:absolute; inset:0; width:100%; height:100%; overflow:hidden; }
+:where(.places-page) .coastline { fill:var(--map-land); stroke:var(--map-line); stroke-width:.45px; vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+:where(.places-page) .graticule { fill:none; stroke:var(--map-grid); stroke-width:.6px; vector-effect:non-scaling-stroke; }
+:where(.places-page) .pin-layer { position:absolute; inset:0; }
+:where(.places-page) .map-pin { position:absolute; width:24px; height:24px; padding:0; transform:translate(-50%,-50%); background:none; z-index:2; }
+:where(.places-page) .pin-head { display:block; position:absolute; top:50%; left:50%; width:10px; height:10px; transform:translate(-50%,-50%); border-radius:50%; background:var(--mark); }
+:where(.places-page) .map-pin[aria-pressed="true"] { z-index:5; }
+:where(.places-page) .map-pin[aria-pressed="true"] .pin-head { outline:1px solid var(--mark); outline-offset:3px; }
+:where(.places-page) .map-pin:hover,:where(.places-page) .map-pin:focus-visible { z-index:6; }
+:where(.places-page) .pin-label { position:absolute; padding:2px 5px; font-size:11px; line-height:1.2; white-space:nowrap; opacity:0; pointer-events:none; border-radius:2px; }
+:where(.places-page) .world-map .pin-label { left:auto; right:24px; top:-8px; background:var(--map-paper); }
+:where(.places-page) .world-map .pin-livingston .pin-label { left:24px; right:auto; }
+:where(.places-page) .map-pin:hover .pin-label,:where(.places-page) .map-pin:focus-visible .pin-label,:where(.places-page) .world-map .map-pin[aria-pressed="true"] .pin-label { opacity:1; }
+:where(.places-page) .world-map .map-pin[aria-pressed="true"] .pin-label { font-weight:500; }
+:where(.places-page) .world-map>.inset-title { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+:where(.places-page) .regional-row { display:grid; grid-template-columns:1fr 1.3fr; gap:24px; align-items:center; padding-top:29px; }
+:where(.places-page) .regional-map { min-width:0; position:relative; padding:12px 12px 18px; background:var(--raised); transform:rotate(1.3deg); box-shadow:1px 3px 7px #233d3514; }
+:where(.places-page) .regional-map .map-drawing { background:var(--map-water); }
+:where(.places-page) .europe { transform:rotate(-2deg); }
+:where(.places-page) .inset-title { color:#5f7472; font:12px 'Bradley Hand','Segoe Print',cursive; margin:0 0 8px; letter-spacing:.03em; }
+:where(.places-page) .regional-map .graticule { opacity:.4; }
+:where(.places-page) .regional-map .pin-label { opacity:1; top:6px; left:20px; font-size:10px; background:transparent; padding:1px 2px; }
+:where(.places-page) .europe .pin-swansea .pin-label { left:auto; right:16px; top:-9px; }
+:where(.places-page) .europe .pin-bath .pin-label { top:11px; }
+:where(.places-page) .east-asia .pin-hong-kong .pin-label { left:auto; right:18px; top:10px; }
+:where(.places-page) .east-asia .pin-taipei .pin-label { left:17px; top:7px; }
+:where(.places-page) .east-asia .pin-chengdu .pin-label { left:auto; right:17px; top:-4px; }
+:where(.places-page) .east-asia .pin-shanghai .pin-label { top:-10px; left:16px; }
+:where(.places-page) .regional-map .pin-label::before { content:''; position:absolute; left:-7px; top:7px; width:6px; border-top:1px solid var(--map-line); transform:rotate(-20deg); }
+:where(.places-page) .pin-swansea .pin-label::before,:where(.places-page) .pin-hong-kong .pin-label::before,:where(.places-page) .pin-chengdu .pin-label::before { left:auto; right:-7px; transform:rotate(20deg); }
+:where(.places-page) .places-index { display:flex; flex-direction:column; gap:28px; padding:4px 0 0 22px; border-left:1px solid #88a8aa40; }
+:where(.places-page) .city-group h2 { display:flex; align-items:center; gap:10px; font-size:13px; font-weight:500; margin:0 0 14px; color:var(--muted); }
+:where(.places-page) .city-group h2>span { display:grid; place-items:center; font:9px monospace; border:1px solid #88a8aa50; border-radius:50%; width:16px; height:16px; }
+:where(.places-page) .city-list { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+:where(.places-page) .city-list button { display:grid; grid-template-columns:8px minmax(0,1fr); gap:3px 9px; width:100%; text-align:left; background:none; padding:3px 0; border-radius:2px; font-size:13px; line-height:1.15; }
+:where(.places-page) .city-region { grid-column:2; font-size:10px; color:var(--muted); font-weight:300; }
+:where(.places-page) .city-dot { width:5px; height:5px; border:1px solid var(--mark); border-radius:50%; align-self:center; }
+:where(.places-page) .city-list button[aria-pressed="true"] .city-dot { background:var(--mark); outline:1px solid var(--mark); outline-offset:2px; }
+:where(.places-page) .city-list button:hover { color:var(--mark); }
+:where(.places-page) .city-list button[aria-pressed="true"]>span:nth-child(2) { color:var(--mark); font-weight:500; background:#ff63631c; width:fit-content; box-shadow:3px 0 0 #ff63631c,-3px 0 0 #ff63631c; }
+:where(.places-page) .page-footer { margin-top:30px; padding-top:18px; border-top:1px solid #70898a30; min-height:46px; }
+:where(.places-page) .selection { display:flex; flex-wrap:wrap; align-items:center; gap:7px 12px; font-size:11px; min-height:20px; }
+:where(.places-page) .selection:empty { visibility:hidden; }
+:where(.places-page) .selection strong { font-size:13px; font-weight:500; }
+:where(.places-page) .selection>span:not(.selection-dot) { color:var(--muted); }
+:where(.places-page) .selection-dot { width:6px; height:6px; background:var(--mark); border-radius:50%; }
+:where(.places-page) .coordinates { margin-left:7px; font:10px monospace; }
+:where(.places-page) .cluster-count { display:grid; place-items:center; width:28px; height:28px; background:var(--map-paper); border:1.5px solid var(--mark); border-radius:50%; color:var(--ink); font-size:12px; font-weight:500; }
+:where(.places-page) .cluster-pin { width:28px; height:28px; }
+:where(.places-page) .cluster-pin[data-selected="true"] { z-index:5; }
+:where(.places-page) .cluster-pin[data-selected="true"] .cluster-count { outline:1px solid var(--mark); outline-offset:3px; }
+:where(.places-page) .cluster-pin[aria-expanded="true"] .cluster-count { background:var(--raised); border-width:2px; }
+:where(.places-page) .cluster-popover { position:fixed; inset:auto; margin:0; padding:12px; width:260px; max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); overflow-y:auto; background:var(--raised); color:var(--ink); border:1px solid #88a8aa70; border-radius:4px 5px 7px 4px; box-shadow:3px 4px 0 #88a8aa25,0 10px 30px #2e42431a; }
+:where(.places-page) .cluster-popover-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 2px 6px 10px; font-size:11px; color:var(--muted); }
+:where(.places-page) .cluster-popover-heading button { width:32px; height:32px; padding:0; background:none; color:var(--ink); font-size:24px; font-weight:300; line-height:1; }
+:where(.places-page) .cluster-popover ul { display:grid; gap:2px; list-style:none; padding:0; margin:0; }
+:where(.places-page) .cluster-popover [data-cluster-city] { display:flex; flex-direction:column; gap:3px; min-height:44px; padding:10px 12px; width:100%; border-radius:2px; text-align:left; background:none; font-size:14px; }
+:where(.places-page) .cluster-popover [data-cluster-city] small { font-size:11px; font-weight:300; color:var(--muted); }
+:where(.places-page) .cluster-popover [data-cluster-city]:hover,:where(.places-page) .cluster-popover [data-cluster-city]:focus-visible { background:#ff63631c; }
+@media(max-width:1100px) {
+  .places-page { padding-inline:36px; grid-template-columns:minmax(0,1fr) 155px; gap:0 27px; }
+  :where(.places-page) .places-index { padding-left:18px; }
+  :where(.places-page) .city-group h2 { font-size:12px; }
+  :where(.places-page) .regional-row { gap:18px; }
+  :where(.places-page) .inset-title { font-size:10px; }
+  :where(.places-page) .regional-map .pin-label { font-size:9px; }
+}
+@media(max-width:900px) {
+  .places-page { display:block; padding:28px 26px 24px; }
+  :where(.places-page) .page-header { margin-bottom:38px; }
+  :where(.places-page) .page-title-row { margin-top:26px; }
+  :where(.places-page) .map-board::before { left:-8px; }:where(.places-page) .map-board::after { right:-8px; }
+  :where(.places-page) h1 { font-size:38px; }
+  :where(.places-page) .place-count { font-size:10px; gap:18px; }
+  :where(.places-page) .place-count strong { font-size:24px; }
+  :where(.places-page) .places-index { border-left:0; padding:34px 0 0; gap:26px; }
+  :where(.places-page) .city-list button { min-height:44px; align-content:center; }
+  :where(.places-page) .city-list { gap:2px; }
+  :where(.places-page) .city-group h2 { margin-bottom:8px; }
+  :where(.places-page) .city-group { max-width:320px; }
+  :where(.places-page) .page-footer { margin-top:28px; }
+}
+@media(max-width:520px) {
+  .places-page { padding:25px 22px 20px; }
+  :where(.places-page) .back-link { font-size:11px; }
+  :where(.places-page) h1 { font-size:36px; }
+  :where(.places-page) .place-count { font-size:9px; gap:16px; }
+  :where(.places-page) .place-count strong { font-size:23px; }
+  :where(.places-page) .map-board { padding:10px 9px; }
+  :where(.places-page) .map-board::before,:where(.places-page) .map-board::after { width:65px; height:22px; }
+  :where(.places-page) .world-map .pin-label { font-size:10px; }
+  :where(.places-page) .regional-row { grid-template-columns:1fr; gap:20px; padding-top:27px; }
+  :where(.places-page) .regional-map { padding:12px 14px 16px; }
+  :where(.places-page) .regional-map .pin-label { font-size:10px; }
+  :where(.places-page) .inset-title { font-size:11px; }
+  :where(.places-page) .coordinates { display:none; }
+}

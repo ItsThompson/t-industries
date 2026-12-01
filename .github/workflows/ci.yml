@@ -32,8 +32,9 @@ jobs:
 
       - run: npm run check
 
-      # `vite build` prerenders every route, so this step is what catches
-      # server-only breakage such as a component reading $page.url.searchParams.
-      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+
+      # The browser tests use a fresh production build, including prerendered routes.
+      - run: npm run test:e2e
         env:
           NODE_ENV: production

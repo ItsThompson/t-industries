@@ -3,6 +3,8 @@ import { render, cleanup } from '@testing-library/svelte';
 import type { ComponentType } from 'svelte';
 import CanvasPage from './(canvas)/+page.svelte';
 import CanvasExperiencePage from './(canvas)/experience/+page.svelte';
+import CanvasPlacesPage from './(canvas)/places/+page.svelte';
+import { installMapMeasurements } from '../components/places-map/__mocks__/browser';
 import TerminalPage from './(terminal)/terminal/+page.svelte';
 import ExperiencePage from './(terminal)/terminal/experience/+page.svelte';
 import ProjectsPage from './(terminal)/terminal/projects/+page.svelte';
@@ -30,6 +32,12 @@ const ROUTES: RouteCase[] = [
 		props: {},
 		path: '/(canvas)/experience',
 		expectedHeading: 'Experience'
+	},
+	{
+		component: CanvasPlacesPage,
+		props: {},
+		path: '/(canvas)/places',
+		expectedHeading: 'places lived.'
 	},
 	{
 		component: TerminalPage,
@@ -70,6 +78,7 @@ function headDescription(): string {
 }
 
 function renderRoute(route: RouteCase): ReturnType<typeof render> {
+	if (route.component === CanvasPlacesPage) installMapMeasurements();
 	setPageRoute(route.path);
 	return render(route.component, { props: route.props });
 }
