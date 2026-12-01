@@ -147,8 +147,9 @@ describe("WorkArrow", () => {
     expect(group().getAttribute("opacity")).toBe("1");
   });
 
-  it('preserves the cubic flight curve, duration limits, and final head fade', () => {
+  it.each([0, 0.2, 0.42, 0.6, 0.9])('preserves the cubic flight curve, duration limits, and final head fade (random=%s)', (randomValue) => {
     stubEnvironment(1280, false);
+    vi.spyOn(Math, 'random').mockReturnValue(randomValue);
     vi.spyOn(performance, 'now').mockReturnValue(100);
     const component = mount();
     const { trigger, entry } = stubGeometry();
@@ -165,7 +166,7 @@ describe("WorkArrow", () => {
     expect(Number(headPath().getAttribute('opacity'))).toBeCloseTo(0.5);
     rafCallback(100 + duration);
     expect(Number(strokePath().style.strokeDashoffset)).toBe(0);
-    expect(headPath().getAttribute('opacity')).toBe('1');
+    expect(Number(headPath().getAttribute('opacity'))).toBeCloseTo(1, 12);
   });
 
   it('measures the pointed wrapped line in layer coordinates despite page scroll', () => {

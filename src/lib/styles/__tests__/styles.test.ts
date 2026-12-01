@@ -78,6 +78,27 @@ describe('canvas interactions', () => {
         expect(declarationsFor('.canvas-band:hover')['background-color']).toBe('rgba(var(--band), var(--band-alpha-hover))');
     });
 
+    it('underlines canvas work links before hover without changing text color', () => {
+        const treatment = resolvedTreatment('.canvas-band.canvas-work-link');
+
+        expect(treatment).toMatchObject({
+            'text-decoration-line': 'underline',
+            'text-decoration-color': 'rgb(var(--band))',
+            'text-decoration-thickness': '2px',
+            'text-underline-offset': '3px',
+        });
+        expect(treatment.color).toBeUndefined();
+    });
+
+    it('adds a decorative downward arrow that stays with the preceding word', () => {
+        expect(resolvedTreatment('.canvas-band.canvas-work-link::after')).toMatchObject({
+            content: "'\\2060\\00a0\\2193' / ''",
+            'font-size': '0.75em',
+        });
+        expect(declarationsFor('.canvas-work-link::after')).toEqual({});
+        expect(declarationsFor('.canvas-band::after')).toEqual({});
+    });
+
     it('preserves CTA borders and project underlines as different link treatments', () => {
         expect(resolvedTreatment('.canvas-text-link')).toMatchObject({
             'border-bottom-width': '2px', 'border-color': 'rgba(255,99,99, 0.55)',

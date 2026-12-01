@@ -73,6 +73,18 @@ describe('InlinePhrase', () => {
         expect(trigger(container).className).not.toContain('border-dotted');
     });
 
+    it('adds caller classes to the trigger without replacing its appearance', () => {
+        const { container } = render(InlinePhrase, {
+            props: { action: navigate(), class: 'canvas-work-link' },
+        });
+        const element = trigger(container);
+
+        expect(element.classList.contains('canvas-work-link')).toBe(true);
+        expect(element.classList.contains('canvas-band')).toBe(true);
+        expect(element.getAttribute('href')).toBe('/experience');
+        expect(element.style.getPropertyValue('--band')).toBe('255,99,99');
+    });
+
     it('accepts independent trigger and card appearance without changing link semantics', () => {
         const appearance: PhraseAppearance = {
             trigger: ({ accent, kind }) => ({ classes: `custom-${kind}`, style: `color:${accent}` }),
