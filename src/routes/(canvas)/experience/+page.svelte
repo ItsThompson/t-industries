@@ -3,8 +3,8 @@
     import { afterNavigate } from '$app/navigation';
     import { base } from '$app/paths';
     import { CANVAS_PATH } from '$lib/routes';
-    import Seo from '../../../components/Seo.svelte';
-    import { ExperienceTimeline } from '../../../components/canvas/experience-timeline';
+    import { Seo } from '../../../components/seo';
+    import { ExperienceTimeline } from '../../../components/experience-timeline';
 
     let timeline: ExperienceTimeline;
 
@@ -27,7 +27,7 @@
 <main class="experience-page relative font-outfit text-canvas-ink">
     <header>
         <div>
-            <a href={`${base}${CANVAS_PATH}`} class="back text-canvas-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas-ink">← Back to the canvas</a>
+            <a href={`${base}${CANVAS_PATH}`} class="back text-canvas-muted canvas-focus-strong">← Back to the canvas</a>
             <h1>Experience</h1>
         </div>
     </header>

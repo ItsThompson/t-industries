@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 import CanvasLayout from './+layout.svelte';
-import { CANVAS_GRAIN_OPACITY } from '$lib/canvas';
+import { CANVAS_GRAIN_OPACITY } from '$lib/canvas-style';
 import { THEME_COLORS } from '$lib/theme';
+import { declarationsFor } from '$lib/styles/__tests__/stylesheet';
 
 function headHrefs(): string[] {
 	return Array.from(document.head.querySelectorAll('link')).map(
@@ -76,7 +77,8 @@ describe('(canvas) +layout', () => {
 
 		const style = document.head.querySelector('style')?.textContent ?? '';
 
-		expect(style).toContain(THEME_COLORS.canvas.base);
+		expect(style).toContain('background-color: var(--color-canvas-base)');
+		expect(declarationsFor(':root')['--color-canvas-base']).toBe(THEME_COLORS.canvas.base);
 	});
 
 	it('loads the Outfit family for every canvas route', () => {

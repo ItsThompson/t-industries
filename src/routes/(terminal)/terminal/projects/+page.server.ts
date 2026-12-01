@@ -1,4 +1,4 @@
-import { loadPinnedProjects } from '$lib/pinned-projects';
+import { loadPinnedProjects } from '$lib/server/pinned-projects';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ fetch }) => {

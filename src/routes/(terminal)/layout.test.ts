@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup, act, fireEvent } from '@testing-library/svelte';
 import Layout from './+layout.svelte';
-import terminalCss from '../../terminal.css?raw';
+import terminalCss from '../../components/terminal/terminal.css?raw';
 import {
 	buildAfterNavigate,
 	getReplaceStateCalls,
@@ -10,7 +10,9 @@ import {
 	triggerAfterNavigate
 } from '$lib/__mocks__/app-navigation';
 import { resetPageRoute, setPageUrl } from '$lib/__mocks__/app-stores';
-import { clearToasts } from '$lib/toasts';
+import { clearToasts } from '$lib/terminal/toasts';
+import { declarationsFor } from '$lib/styles/__tests__/stylesheet';
+import { THEME_COLORS } from '$lib/theme';
 
 function getScrollRegion(container: HTMLElement): HTMLElement {
 	const region = container.querySelector<HTMLElement>('.overflow-y-auto');
@@ -160,7 +162,8 @@ describe('+layout', () => {
 		render(Layout);
 		await act();
 
-		expect(getHeadStyle()).toContain('background-color: #000');
+		expect(getHeadStyle()).toContain('background-color: var(--color-terminal-base)');
+		expect(declarationsFor(':root')['--color-terminal-base']).toBe(THEME_COLORS.terminal.base);
 	});
 
 	it('leaves the content layer to the page background', async () => {

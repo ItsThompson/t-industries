@@ -7,7 +7,9 @@ import { BIO_NAME } from '$lib/bio';
 import { ETHOS_ITEMS } from '$lib/ethos';
 import { highlights } from '$lib/experiences';
 import type { PinnedProject } from '$lib/github';
-import { hexToRgbTriplet, canvasBandColor } from '$lib/canvas';
+import { hexToRgbTriplet, canvasBandColor } from '$lib/canvas-style';
+import { canvasTreatmentFor } from '$lib/styles/__tests__/stylesheet';
+import { THEME_COLORS } from '$lib/theme';
 
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(['First topic', 'Second topic'])));
@@ -43,6 +45,24 @@ describe('canvas', () => {
     window.location.hash = '';
     resetPageRoute();
     vi.restoreAllMocks();
+  });
+
+  it('uses one body treatment for the bio, projects, and ethos without changing labels', () => {
+    const { container } = renderPage(PROJECTS);
+    const paragraphs = Array.from(container.querySelectorAll('p')).filter((paragraph) =>
+      paragraph.textContent?.includes("I'm a") || paragraph.textContent?.includes('I built') || paragraph.textContent?.includes('My objective function'),
+    );
+    expect(paragraphs).toHaveLength(3);
+    for (const paragraph of paragraphs) {
+      expect(canvasTreatmentFor(paragraph)).toMatchObject({
+        'font-size': '1.1875rem', 'font-weight': '300', 'line-height': '1.65',
+      });
+    }
+    for (const label of container.querySelectorAll('section h2')) {
+      expect(canvasTreatmentFor(label)).toMatchObject({
+        'font-size': '10px', 'font-weight': '600', 'letter-spacing': '0.14em',
+      });
+    }
   });
 
   it('gives the page one h1 that names the person', () => {
@@ -200,9 +220,11 @@ describe('canvas', () => {
     const { container } = renderPage();
 
     ethosLinks(container).forEach((link) => {
-      expect(link.className).toContain('rgba(var(--band),var(--band-alpha))');
-      expect(link.className).toContain('[box-decoration-break:clone]');
-      expect(link.className).toContain('focus-visible:outline-canvas-ink');
+      expect(canvasTreatmentFor(link)).toMatchObject({
+        'background-color': 'rgba(var(--band), var(--band-alpha))',
+        'box-decoration-break': 'clone', '-webkit-box-decoration-break': 'clone',
+      });
+      expect(canvasTreatmentFor(link, ':focus-visible')['outline-color']).toBe(THEME_COLORS.canvas.ink);
       expect(link.style.getPropertyValue('--band')).toBe(
         hexToRgbTriplet(canvasBandColor(ACCENTS.primary)),
       );
@@ -365,8 +387,8 @@ describe('canvas projects line', () => {
     const { container } = renderPage(PROJECTS);
 
     projectLinks(container).forEach((link) => {
-      expect(link.className).toContain('underline');
-      expect(link.className).not.toContain('rgba(var(--band)');
+      expect(canvasTreatmentFor(link)['text-decoration-line']).toBe('underline');
+      expect(canvasTreatmentFor(link)['background-color']).toBeUndefined();
       expect(link.querySelector('[aria-hidden="true"]')?.textContent).toBe('↗');
     });
   });

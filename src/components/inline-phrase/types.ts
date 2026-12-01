@@ -1,4 +1,28 @@
-import type { NoteScreenshot } from '$lib/bio-links';
+export interface NoteScreenshot {
+    staticAssetPathWithDeployBase: string;
+    alt: string;
+    intrinsicPixelWidth: number;
+    intrinsicPixelHeight: number;
+}
+
+export interface TriggerAppearance {
+    classes: string;
+    style: string;
+}
+
+export interface CardAppearance {
+    classes: string;
+    style: string | undefined;
+    labelClasses: string;
+    labelStyle: string | undefined;
+    noteClasses: string;
+    hintClasses: string;
+}
+
+export interface PhraseAppearance {
+    trigger: (input: { accent: string; kind: PhraseKind }) => TriggerAppearance;
+    card: (input: { accent: string }) => CardAppearance;
+}
 
 export interface NoteCard {
     label: string;

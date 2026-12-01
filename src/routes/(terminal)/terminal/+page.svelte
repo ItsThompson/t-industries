@@ -1,14 +1,12 @@
 <script lang="ts">
     import { canvasHref } from '$lib/canvas-origin';
-    import Age from '../../../components/Age.svelte';
-    import Link from '../../../components/Link.svelte';
-    import Compartment from '../../../components/industrial/Compartment.svelte';
-    import SectionHeading from '../../../components/industrial/SectionHeading.svelte';
-    import MetadataBar from '../../../components/industrial/MetadataBar.svelte';
-    import BioDescription from '../../../components/BioDescription.svelte';
-    import RndList from '../../../components/RndList.svelte';
-    import Seo from '../../../components/Seo.svelte';
-    import { getSystemTime } from '$lib/terminal-display';
+    import { Age } from '../../../components/age';
+    import { Link } from '../../../components/terminal/external-link';
+    import { Compartment, SectionHeading, MetadataBar } from '../../../components/terminal/industrial';
+    import { TerminalBioDescription } from '../../../components/terminal/bio';
+    import { RndList } from '../../../components/terminal/current-interests';
+    import { Seo } from '../../../components/seo';
+    import { getSystemTime } from '$lib/terminal/clock';
     import { BIO_NAME, BIO_TITLE, SOCIAL_LINKS } from '$lib/bio';
     import { onMount } from 'svelte';
 
@@ -45,7 +43,7 @@
                 <p class="text-sm font-mono text-secondary-100">
                     {BIO_TITLE}
                 </p>
-                <BioDescription class="text-sm font-mono text-secondary-100 leading-relaxed" />
+                <TerminalBioDescription class="text-sm font-mono text-secondary-100 leading-relaxed" />
                 <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-2">
                     <p class="label-xs text-secondary-200">AGE: <Age /> YRS</p>
                     <a

@@ -1,17 +1,16 @@
 <script lang="ts">
     import { onMount, tick } from 'svelte';
-    import type { PageMode } from '$lib/canvas';
-    import { triggerAppearanceFor } from './appearance';
+    import { lastingPhraseAppearance } from './appearance';
     import NoteCardView from './NoteCardView.svelte';
     import { isOffscreen, pickLine, placeCard, type Point, type Rect } from './placement';
     import { triggerFor } from './trigger';
-    import type { PhraseAction } from './types';
+    import type { PhraseAction, PhraseAppearance } from './types';
 
     const GAP = 8;
     const MARGIN = 8;
 
     export let action: PhraseAction;
-    export let mode: PageMode = 'terminal';
+    export let appearance: PhraseAppearance = lastingPhraseAppearance;
 
     let triggerElement: HTMLElement;
     let cardView: NoteCardView;
@@ -22,7 +21,7 @@
     let frameRequested = false;
 
     $: trigger = triggerFor(action);
-    $: appearance = triggerAppearanceFor(mode, { accent: action.accent, kind: action.kind });
+    $: triggerAppearance = appearance.trigger({ accent: action.accent, kind: action.kind });
     $: card = action.card ?? null;
     $: cardId = `bio-note-${action.target}`;
     $: activatable = action.kind !== 'describe';
@@ -134,8 +133,8 @@
     {...trigger.attributes}
     role={trigger.role}
     aria-describedby={card ? cardId : undefined}
-    class={appearance.classes}
-    style={appearance.style}
+    class={triggerAppearance.classes}
+    style={triggerAppearance.style}
     on:click={handleClick}
     on:mouseenter={handlePointerEnter}
     on:mousemove={handlePointerMove}
@@ -147,7 +146,7 @@
         bind:this={cardView}
         id={cardId}
         {card}
-        {mode}
+        {appearance}
         accent={action.accent}
         {activatable}
         {open}

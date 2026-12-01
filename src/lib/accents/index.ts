@@ -1,0 +1,1 @@
+export { ACCENTS } from './accents';
