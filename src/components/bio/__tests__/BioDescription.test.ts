@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import { render, cleanup, fireEvent } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { BioDescription as LastingBioDescription } from '..';
+import { canvasTreatmentFor } from '$lib/styles/__tests__/stylesheet';
 
 function findLink(container: HTMLElement, text: string): HTMLAnchorElement {
   const link = Array.from(container.querySelectorAll("a")).find((candidate) =>
@@ -164,7 +165,7 @@ describe("shared bio prose", () => {
 
       expect(phrases).toHaveLength(5);
       for (const trigger of phrases) {
-        expect(trigger.className).toContain("rgba(var(--band)");
+        expect(canvasTreatmentFor(trigger)['background-color']).toBe('rgba(var(--band), var(--band-alpha))');
         expect(trigger.className).not.toContain("border-dotted");
       }
     });

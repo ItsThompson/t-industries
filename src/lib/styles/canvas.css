@@ -1,0 +1,121 @@
+.canvas-prose {
+  font-size: var(--text-body-size);
+  font-weight: var(--font-weight-light);
+  line-height: var(--text-body-leading);
+}
+
+.canvas-work-summary {
+  font-size: var(--text-summary-size);
+  font-weight: var(--font-weight-light);
+  line-height: var(--text-summary-leading);
+}
+
+.canvas-status {
+  font-size: var(--text-action-size);
+  line-height: var(--text-leading-normal);
+  color: var(--canvas-text-muted);
+}
+
+.canvas-label {
+  font-size: var(--text-label-size);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--canvas-text-muted);
+}
+
+.canvas-band {
+  background-color: rgba(var(--band), var(--band-alpha));
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: var(--space-highlight-inline);
+  padding-block: var(--space-highlight-block);
+  margin-inline: var(--space-highlight-overlap);
+  border-radius: var(--radius-highlight);
+}
+
+.canvas-band:hover {
+  background-color: rgba(var(--band), var(--band-alpha-hover));
+}
+
+.canvas-text-link {
+  border-bottom-width: 2px;
+  border-color: var(--canvas-accent-soft);
+  padding-bottom: var(--space-link-padding);
+  font-size: var(--text-action-size);
+  font-weight: var(--font-weight-medium);
+}
+
+.canvas-text-link:hover {
+  border-color: var(--canvas-accent);
+}
+
+.canvas-project-link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--canvas-accent-soft);
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--space-link-underline);
+}
+
+.canvas-project-link:hover {
+  text-decoration-color: var(--canvas-accent);
+}
+
+.canvas-band,
+.canvas-text-link,
+.canvas-project-link {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-duration: var(--motion-feedback-duration);
+  transition-timing-function: var(--motion-feedback-easing);
+}
+
+.canvas-band:focus-visible,
+.canvas-text-link:focus-visible,
+.canvas-project-link:focus-visible,
+.canvas-focus:focus-visible,
+.canvas-focus-wide:focus-visible,
+.canvas-focus-strong:focus-visible {
+  outline-style: solid;
+  outline-width: 1px;
+  outline-offset: var(--space-focus-near);
+  outline-color: var(--canvas-text);
+}
+
+.canvas-text-link:focus-visible,
+.canvas-focus-wide:focus-visible,
+.canvas-focus-strong:focus-visible {
+  outline-offset: var(--space-focus-wide);
+}
+
+.canvas-focus-strong:focus-visible {
+  outline-width: 2px;
+}
+
+.canvas-note-surface {
+  background-color: var(--canvas-paper-raised);
+  border-color: var(--canvas-note-edge);
+  border-radius: var(--radius-note);
+  box-shadow: var(--canvas-note-shadow);
+}
+
+.canvas-note-label {
+  font-size: var(--text-label-size);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-note);
+  color: var(--canvas-text);
+}
+
+.canvas-note-copy {
+  font-size: var(--text-note-size);
+  font-weight: var(--font-weight-light);
+  line-height: var(--text-leading-normal);
+  color: var(--canvas-text);
+}
+
+.canvas-note-hint {
+  font-size: var(--text-hint-size);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-note);
+  color: var(--canvas-text-muted);
+}

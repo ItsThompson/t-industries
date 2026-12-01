@@ -4,7 +4,7 @@ const sources = import.meta.glob<string>(['/src/components/**/*.{svelte,ts}', '/
     query: '?raw', import: 'default', eager: true,
 });
 const production = Object.entries(sources).filter(([path]) =>
-    !path.endsWith('.test.ts') && !path.includes('/__mocks__/'));
+    !path.endsWith('.test.ts') && !path.includes('/__mocks__/') && !path.includes('/__tests__/'));
 
 function unitFor(path: string): string {
     const root = path.startsWith('/src/components/') ? '/src/components/' : '/src/lib/';

@@ -18,7 +18,7 @@
     <p class="mb-1.5 mt-0.5 text-sm text-canvas-muted">
         {experience.role} &middot; {formatMonthIso(experience.startMonthIso)} to {formatMonthIso(experience.endMonthIso)}
     </p>
-    <p class="text-base font-light leading-relaxed">{experience.highlightSummary}</p>
+    <p class="canvas-work-summary">{experience.highlightSummary}</p>
 </article>
 
 <style>

@@ -5,7 +5,6 @@ import {
 	hexToRgbTriplet,
 	CANVAS_BAND_ALPHA,
 	CANVAS_BAND_ALPHA_HOVER,
-	CANVAS_BAND_CLASSES,
 	CANVAS_BAND_MIN_CONTRAST,
 	canvasBandColor,
 	CANVAS_GRAIN_OPACITY,
@@ -13,6 +12,7 @@ import {
 } from '.';
 import { ACCENTS } from '../accents';
 import { THEME_COLORS } from '../theme';
+import { resolvedTreatment } from '../styles/__tests__/stylesheet';
 
 const CANVAS = THEME_COLORS.canvas.base;
 
@@ -102,11 +102,13 @@ describe('canvas band tokens', () => {
 	});
 
 	it('clones the decoration across a wrapped line, so both lines carry a band', () => {
-		expect(CANVAS_BAND_CLASSES).toContain('[box-decoration-break:clone]');
+		expect(resolvedTreatment('.canvas-band')).toMatchObject({
+			'box-decoration-break': 'clone', '-webkit-box-decoration-break': 'clone'
+		});
 	});
 
 	it('reads its color from the band custom property rather than a fixed color', () => {
-		expect(CANVAS_BAND_CLASSES).toContain('rgba(var(--band),var(--band-alpha))');
+		expect(resolvedTreatment('.canvas-band')['background-color']).toBe('rgba(var(--band), var(--band-alpha))');
 	});
 });
 

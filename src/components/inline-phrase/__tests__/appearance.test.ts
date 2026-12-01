@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { lastingPhraseAppearance } from '..';
 import { terminalPhraseAppearance } from '../../terminal/bio/appearance';
 import type { PhraseKind } from '..';
+import { canvasTreatmentFor } from '$lib/styles/__tests__/stylesheet';
+import { THEME_COLORS } from '$lib/theme';
 
 const ACCENT = '#FF6363';
 
@@ -47,8 +49,10 @@ describe('triggerAppearanceFor', () => {
     it('clones a band behind the canvas words across wrapped lines', () => {
         const appearance = canvas();
 
-        expect(appearance.classes).toContain('rgba(var(--band)');
-        expect(appearance.classes).toContain('[box-decoration-break:clone]');
+        expect(canvasTreatmentFor(appearance.classes)).toMatchObject({
+            'background-color': 'rgba(var(--band), var(--band-alpha))',
+            'box-decoration-break': 'clone', '-webkit-box-decoration-break': 'clone',
+        });
         expect(appearance.classes).not.toContain('border-dotted');
     });
 
@@ -60,7 +64,7 @@ describe('triggerAppearanceFor', () => {
     });
 
     it('outlines canvas focus in ink, because a light accent is invisible on canvas', () => {
-        expect(canvas().classes).toContain('focus-visible:outline-canvas-ink');
+        expect(canvasTreatmentFor(canvas().classes, ':focus-visible')['outline-color']).toBe(THEME_COLORS.canvas.ink);
     });
 
     it('gives only the reveal-only phrase the help cursor', () => {
@@ -125,7 +129,7 @@ describe('cardAppearanceFor', () => {
     it('draws the canvas card raised, with no accent edge', () => {
         const appearance = canvasCard();
 
-        expect(appearance.classes).toContain('bg-canvas-raised');
+        expect(canvasTreatmentFor(appearance.classes)['background-color']).toBe(THEME_COLORS.canvas.raised);
         expect(appearance.classes).not.toContain('bg-black');
         expect(appearance.style).toBeUndefined();
     });
@@ -133,9 +137,9 @@ describe('cardAppearanceFor', () => {
     it('labels the canvas card in ink, so the accent never carries text', () => {
         const appearance = canvasCard();
 
-        expect(appearance.labelClasses).toContain('text-canvas-ink');
-        expect(appearance.noteClasses).toContain('text-canvas-ink');
-        expect(appearance.hintClasses).toContain('text-canvas-muted');
+        expect(canvasTreatmentFor(appearance.labelClasses).color).toBe(THEME_COLORS.canvas.ink);
+        expect(canvasTreatmentFor(appearance.noteClasses).color).toBe(THEME_COLORS.canvas.ink);
+        expect(canvasTreatmentFor(appearance.hintClasses).color).toBe(THEME_COLORS.canvas.muted);
         expect(appearance.labelStyle).toBeUndefined();
     });
 });

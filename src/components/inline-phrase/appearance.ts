@@ -1,17 +1,17 @@
-import { CANVAS_BAND_CLASSES, canvasBandStyle } from '$lib/canvas-style';
+import { canvasBandStyle } from '$lib/canvas-style';
 import type { PhraseAppearance } from './types';
 
 export const lastingPhraseAppearance: PhraseAppearance = {
     trigger: ({ accent, kind }) => ({
-        classes: [CANVAS_BAND_CLASSES, kind === 'describe' ? 'cursor-help' : ''].filter(Boolean).join(' '),
+        classes: ['canvas-band', kind === 'describe' ? 'cursor-help' : ''].filter(Boolean).join(' '),
         style: canvasBandStyle(accent),
     }),
     card: () => ({
-        classes: 'fixed z-50 block w-64 max-w-[calc(100vw-1rem)] text-left pointer-events-none bg-canvas-raised border border-canvas-ink/15 rounded-[5px] p-3 font-outfit shadow-[0_10px_28px_rgba(28,25,23,0.13)]',
+        classes: 'fixed z-50 block w-64 max-w-[calc(100vw-1rem)] text-left pointer-events-none canvas-note-surface border p-3 font-outfit',
         style: undefined,
-        labelClasses: 'block mb-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-canvas-ink',
+        labelClasses: 'block mb-1.5 canvas-note-label',
         labelStyle: undefined,
-        noteClasses: 'block text-[13px] font-light leading-normal text-canvas-ink',
-        hintClasses: 'block mt-1.5 text-[9px] uppercase tracking-[0.1em] text-canvas-muted',
+        noteClasses: 'block canvas-note-copy',
+        hintClasses: 'block mt-1.5 canvas-note-hint',
     }),
 };

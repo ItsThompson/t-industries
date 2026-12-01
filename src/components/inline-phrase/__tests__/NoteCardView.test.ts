@@ -5,6 +5,8 @@ import type { NoteScreenshot } from '..';
 import { lastingPhraseAppearance } from '..';
 import { terminalPhraseAppearance } from '../../terminal/bio/appearance';
 import type { NoteCard } from '..';
+import { canvasTreatmentFor } from '$lib/styles/__tests__/stylesheet';
+import { THEME_COLORS } from '$lib/theme';
 
 const ACCENT = '#FF6363';
 const RETURN_SYMBOL = '\u21B5';
@@ -158,7 +160,7 @@ describe('NoteCardView', () => {
             const element = card(renderCard({ appearance: lastingPhraseAppearance }).container);
             const style = element.getAttribute('style') ?? '';
 
-            expect(element.className).toContain('bg-canvas-raised');
+            expect(canvasTreatmentFor(element)['background-color']).toBe(THEME_COLORS.canvas.raised);
             expect(element.className).not.toContain('bg-black');
             expect(style).not.toContain('border-color');
             expect(style).not.toContain('undefined');
@@ -169,7 +171,7 @@ describe('NoteCardView', () => {
             const label = element.firstElementChild;
 
             if (!label) throw new Error('No label rendered');
-            expect(label.className).toContain('text-canvas-ink');
+            expect(canvasTreatmentFor(label).color).toBe(THEME_COLORS.canvas.ink);
             expect(label.getAttribute('style')).toBeNull();
         });
     });

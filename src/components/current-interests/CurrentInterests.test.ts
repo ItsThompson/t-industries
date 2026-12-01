@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte';
 import { CurrentInterests } from '.';
 import { RND_API_ENDPOINT } from '$lib/current-interests/constants';
+import { canvasTreatmentFor } from '$lib/styles/__tests__/stylesheet';
 
 const cacheKey = 'current-interests:v1';
 
@@ -13,6 +14,18 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); localStorage.clear(); });
 
 describe('canvas current interests', () => {
+  it('uses the same exact body type for the introduction and bullets', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(['First topic'])));
+    const view = render(CurrentInterests);
+    const introduction = await view.findByText('My current interests include:');
+    const list = view.getByRole('list');
+    for (const element of [introduction, list]) {
+      expect(canvasTreatmentFor(element)).toMatchObject({
+        'font-size': '1.1875rem', 'font-weight': '300', 'line-height': '1.65',
+      });
+    }
+  });
+
   it('shows loading, then preserves API text and order as separate bullets', async () => {
     let resolve!: (response: Response) => void;
     const fetcher = vi.fn(() => new Promise<Response>((done) => { resolve = done; }));

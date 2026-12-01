@@ -8,6 +8,9 @@ export const THEME_COLORS = {
     100: "#E2E2D5",
     200: "#888883",
   },
+  terminal: {
+    base: "#000000",
+  },
   canvas: {
     base: "#F4EFE2",
     raised: "#FFFEF4",

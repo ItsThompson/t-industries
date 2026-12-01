@@ -1,7 +1,8 @@
 <script lang="ts">
-    // Global styles reach every route from here; each design language lives in
-    // its own group so a route inherits the chrome it wants.
-    import '../app.css';
+    // Canvas treatments also style terminal notices, so they load with the root.
+    import '$lib/styles/tokens.css';
+    import '$lib/styles/global.css';
+    import '$lib/styles/canvas.css';
 </script>
 
 <slot />

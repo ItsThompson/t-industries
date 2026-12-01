@@ -6,6 +6,8 @@ import type { NoteScreenshot, PhraseAppearance } from '..';
 import { lastingPhraseAppearance } from '..';
 import { terminalPhraseAppearance } from '../../terminal/bio/appearance';
 import type { Activate, NoteCard, PhraseAction } from '..';
+import { canvasTreatmentFor } from '$lib/styles/__tests__/stylesheet';
+import { THEME_COLORS } from '$lib/theme';
 
 const ACCENT = '#FF6363';
 const RETURN_SYMBOL = '\u21B5';
@@ -65,9 +67,9 @@ describe('InlinePhrase', () => {
 
     it('uses the lasting presentation when the caller supplies no appearance', () => {
         const { container } = render(InlinePhrase, { props: { action: reveal() } });
-        expect(trigger(container).className).toContain('rgba(var(--band)');
+        expect(canvasTreatmentFor(trigger(container))['background-color']).toBe('rgba(var(--band), var(--band-alpha))');
         expect(trigger(container).className).toContain('cursor-help');
-        expect(cardFor(container).className).toContain('bg-canvas-raised');
+        expect(canvasTreatmentFor(cardFor(container))['background-color']).toBe(THEME_COLORS.canvas.raised);
         expect(trigger(container).className).not.toContain('border-dotted');
     });
 
@@ -433,7 +435,7 @@ describe('InlinePhrase', () => {
         it('paints a band behind the words instead of a dotted underline', () => {
             const element = trigger(canvasPhrase().container);
 
-            expect(element.className).toContain('rgba(var(--band)');
+            expect(canvasTreatmentFor(element)['background-color']).toBe('rgba(var(--band), var(--band-alpha))');
             expect(element.className).not.toContain('border-dotted');
         });
 
@@ -447,21 +449,19 @@ describe('InlinePhrase', () => {
         });
 
         it('clones the band across lines, so a wrapped phrase keeps its edges', () => {
-            expect(trigger(canvasPhrase().container).className).toContain(
-                '[box-decoration-break:clone]'
-            );
+            expect(canvasTreatmentFor(trigger(canvasPhrase().container))).toMatchObject({
+                'box-decoration-break': 'clone', '-webkit-box-decoration-break': 'clone',
+            });
         });
 
         it('outlines focus in ink, because a light accent is invisible on canvas', () => {
-            expect(trigger(canvasPhrase().container).className).toContain(
-                'focus-visible:outline-canvas-ink'
-            );
+            expect(canvasTreatmentFor(trigger(canvasPhrase().container), ':focus-visible')['outline-color']).toBe(THEME_COLORS.canvas.ink);
         });
 
         it('renders the card on a canvas card rather than a black one', () => {
             const { container } = canvasPhrase();
 
-            expect(cardFor(container).className).toContain('bg-canvas-raised');
+            expect(canvasTreatmentFor(cardFor(container))['background-color']).toBe(THEME_COLORS.canvas.raised);
             expect(cardFor(container).className).not.toContain('bg-black');
         });
 
@@ -476,7 +476,7 @@ describe('InlinePhrase', () => {
             const label = cardFor(canvasPhrase().container).firstElementChild;
 
             if (!label) throw new Error('No label rendered');
-            expect(label.className).toContain('text-canvas-ink');
+            expect(canvasTreatmentFor(label).color).toBe(THEME_COLORS.canvas.ink);
             expect(label.getAttribute('style')).toBeNull();
         });
 

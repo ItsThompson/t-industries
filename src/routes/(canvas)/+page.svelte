@@ -15,11 +15,7 @@
     import { ETHOS_ITEMS } from '$lib/ethos';
     import { experienceAnchorId, highlights } from '$lib/experiences';
     import { projectPageUrl } from '$lib/github';
-    import {
-        CANVAS_BAND_CLASSES,
-        CANVAS_PROSE_CLASSES,
-        canvasBandStyle
-    } from '$lib/canvas-style';
+    import { canvasBandStyle } from '$lib/canvas-style';
     import { proseSeparatorAfter } from '$lib/prose';
     import { CANVAS_EXPERIENCE_PATH, terminalPath, TERMINAL_PATH } from '$lib/routes';
     import { withCanvasOrigin } from '$lib/canvas-origin';
@@ -95,18 +91,18 @@
 
         <div class="canvas-text space-y-4">
             <BioDescription
-                class={CANVAS_PROSE_CLASSES}
+                class="canvas-prose"
                 actions={createBioActions(handleWorkJump)}
             />
             <CurrentInterests />
             {#if data.projects.length > 0}
-                <p class={CANVAS_PROSE_CLASSES}>
+                <p class="canvas-prose">
                     I built
                     {#each data.projects as project, index}<a
                             href={projectPageUrl(project)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="underline decoration-primary/55 decoration-2 underline-offset-[3px] transition-colors duration-150 hover:decoration-primary focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-canvas-ink"
+                            class="canvas-project-link"
                             >{project.name}<span
                                 aria-hidden="true"
                                 class="ml-[0.12em] text-[0.75em] text-canvas-muted">&#8599;</span
@@ -120,7 +116,7 @@
 
         <section>
             <h2
-                class="mb-4 mt-12 text-[10px] font-semibold uppercase tracking-[0.14em] text-canvas-muted"
+                class="mb-4 mt-12 canvas-label"
             >
                 Work
             </h2>
@@ -129,22 +125,22 @@
             {/each}
             <a
                 href={`${base}${CANVAS_EXPERIENCE_PATH}`}
-                class="mt-2 inline-block border-b-2 border-primary/55 pb-px text-[0.9375rem] font-medium transition-colors duration-150 hover:border-primary focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-canvas-ink"
+                class="mt-2 inline-block canvas-text-link"
                 >View all experience</a
             >
         </section>
 
         <section>
             <h2
-                class="mb-4 mt-12 text-[10px] font-semibold uppercase tracking-[0.14em] text-canvas-muted"
+                class="mb-4 mt-12 canvas-label"
             >
                 Ethos
             </h2>
-            <p class={CANVAS_PROSE_CLASSES}>
+            <p class="canvas-prose">
                 My objective function optimizes for
                 {#each ETHOS_ITEMS as item, index}<a
                         href={withCanvasOrigin(highlightHref(terminalPath('ethos'), item.id))}
-                        class={CANVAS_BAND_CLASSES}
+                        class="canvas-band"
                         style={canvasBandStyle(ACCENTS.primary)}>{item.title.toLowerCase()}</a
                     >{proseSeparatorAfter(index, ETHOS_ITEMS.length)}{/each}.
             </p>

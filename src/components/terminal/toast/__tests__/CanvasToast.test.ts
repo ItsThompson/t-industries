@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import tape from '/static/tape.svg?raw';
 import { THEME_COLORS } from '$lib/theme';
+import { canvasTreatmentFor } from '$lib/styles/__tests__/stylesheet';
 import CanvasToast from '../CanvasToast.svelte';
 
 function renderToast() {
@@ -35,6 +36,24 @@ describe('CanvasToast', () => {
 		const { container } = renderToast();
 
 		expect(container.textContent).toContain('YOU ARE IN THE TERMINAL.');
+	});
+
+	it('keeps canvas labels, links, and focus treatments on terminal routes', () => {
+		const { container, getByRole } = renderToast();
+		const label = container.querySelector('p')!;
+		expect(canvasTreatmentFor(label)).toMatchObject({
+			'font-size': '10px', 'font-weight': '600', 'letter-spacing': '0.14em',
+			color: THEME_COLORS.canvas.muted,
+		});
+		expect(canvasTreatmentFor(actionOf(container))).toMatchObject({
+			'font-size': '0.9375rem', 'font-weight': '500', 'border-bottom-width': '2px',
+		});
+		expect(canvasTreatmentFor(actionOf(container), ':focus-visible')).toMatchObject({
+			'outline-width': '1px', 'outline-offset': '4px', 'outline-color': THEME_COLORS.canvas.ink,
+		});
+		expect(canvasTreatmentFor(getByRole('button', { name: 'Dismiss notice' }), ':focus-visible')).toMatchObject({
+			'outline-width': '1px', 'outline-offset': '2px', 'outline-color': THEME_COLORS.canvas.ink,
+		});
 	});
 
 	it('offers one click back to the canvas', () => {

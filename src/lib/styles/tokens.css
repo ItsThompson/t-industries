@@ -1,0 +1,39 @@
+:root {
+  --font-body: 'Outfit', system-ui, sans-serif;
+  --font-weight-light: 300;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --text-body-size: 1.1875rem;
+  --text-body-leading: 1.65;
+  --text-summary-size: 1rem;
+  --text-summary-leading: 1.625;
+  --text-action-size: 0.9375rem;
+  --text-note-size: 13px;
+  --text-label-size: 10px;
+  --text-hint-size: 9px;
+  --text-leading-normal: 1.5;
+  --tracking-label: 0.14em;
+  --tracking-note: 0.1em;
+
+  --space-highlight-inline: 0.18em;
+  --space-highlight-block: 0.04em;
+  --space-highlight-overlap: -0.02em;
+  --space-link-underline: 3px;
+  --space-link-padding: 1px;
+  --space-focus-near: 2px;
+  --space-focus-wide: 4px;
+  --radius-highlight: 3px;
+  --radius-note: 5px;
+  --motion-feedback-duration: 150ms;
+  --motion-feedback-easing: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --canvas-paper: var(--color-canvas-base);
+  --canvas-paper-raised: var(--color-canvas-raised);
+  --canvas-text: var(--color-canvas-ink);
+  --canvas-text-muted: var(--color-canvas-muted);
+  --canvas-accent: var(--color-primary);
+  --canvas-accent-soft: rgba(var(--color-primary-rgb), 0.55);
+  --canvas-note-edge: rgba(var(--color-canvas-ink-rgb), 0.15);
+  --canvas-note-shadow: 0 10px 28px rgba(var(--color-canvas-ink-rgb), 0.13);
+}

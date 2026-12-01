@@ -28,19 +28,19 @@
         type="button"
         aria-label={DISMISS_LABEL}
         on:click={onDismiss}
-        class="absolute right-1 top-1 px-2 py-1 text-lg leading-none text-canvas-muted transition-colors duration-150 hover:text-canvas-ink focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-canvas-ink"
+        class="absolute right-1 top-1 px-2 py-1 text-lg leading-none text-canvas-muted transition-colors duration-150 hover:text-canvas-ink canvas-focus"
     >
         &times;
     </button>
 
-    <p class="pr-8 text-[10px] font-semibold uppercase tracking-[0.14em] text-canvas-muted">
+    <p class="pr-8 canvas-label">
         {LABEL}
     </p>
 
     <a
         href={canvasHref()}
         on:click={onDismiss}
-        class="mt-3 inline-block border-b-2 border-primary/55 pb-px text-[0.9375rem] font-medium transition-colors duration-150 hover:border-primary focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-canvas-ink"
+        class="mt-3 inline-block canvas-text-link"
     >
         {ACTION}
     </a>

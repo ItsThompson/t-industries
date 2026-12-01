@@ -8,7 +8,7 @@
     import { PipesBackground } from "../../components/terminal/pipes-background";
     import { observeViewportWidth } from "$lib/viewport";
     import { syncCanvasOriginToast } from "$lib/terminal/toasts";
-    import "../../terminal.css";
+    import "../../components/terminal/terminal.css";
 
     let scrollRegion: HTMLDivElement;
 
@@ -38,7 +38,7 @@
     <!-- Painted before hydration, so a prerendered terminal page never flashes the cream canvas behind it. -->
     <style>
         body {
-            background-color: #000;
+            background-color: var(--color-terminal-base);
         }
     </style>
 </svelte:head>
