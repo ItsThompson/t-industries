@@ -87,6 +87,21 @@ describe("shared bio prose", () => {
       ).toBe("#experience-criisp");
     });
 
+    it("marks only the three work links for persistent directional cues", () => {
+      const { container } = renderCanvas();
+      const links = container.querySelectorAll("a");
+
+      expect(links).toHaveLength(3);
+      for (const link of links) {
+        expect(link.classList.contains("canvas-work-link")).toBe(true);
+        expect(link.classList.contains("canvas-band")).toBe(true);
+      }
+      expect(container.querySelectorAll(".canvas-work-link")).toHaveLength(3);
+      for (const note of container.querySelectorAll("[aria-describedby]")) {
+        expect(note.classList.contains("canvas-work-link")).toBe(false);
+      }
+    });
+
     it("leaves the role links without a card, since the entry below says the same thing", async () => {
       const { container } = renderCanvas();
       const link = findLink(container, "placement at Amazon");

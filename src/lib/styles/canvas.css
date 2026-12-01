@@ -38,6 +38,19 @@
   background-color: rgba(var(--band), var(--band-alpha-hover));
 }
 
+.canvas-band.canvas-work-link {
+  text-decoration-line: underline;
+  text-decoration-color: rgb(var(--band));
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--space-link-underline);
+}
+
+.canvas-band.canvas-work-link::after {
+  /* Keep the decorative arrow with the last word and out of the accessible name. */
+  content: '\2060\00a0\2193' / '';
+  font-size: var(--text-inline-indicator-size);
+}
+
 .canvas-text-link {
   border-bottom-width: 2px;
   border-color: var(--canvas-accent-soft);

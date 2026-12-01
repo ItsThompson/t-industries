@@ -11,6 +11,8 @@
 
     export let action: PhraseAction;
     export let appearance: PhraseAppearance = lastingPhraseAppearance;
+    let className = '';
+    export { className as class };
 
     let triggerElement: HTMLElement;
     let cardView: NoteCardView;
@@ -133,7 +135,7 @@
     {...trigger.attributes}
     role={trigger.role}
     aria-describedby={card ? cardId : undefined}
-    class={triggerAppearance.classes}
+    class={[triggerAppearance.classes, className].filter(Boolean).join(' ')}
     style={triggerAppearance.style}
     on:click={handleClick}
     on:mouseenter={handlePointerEnter}
