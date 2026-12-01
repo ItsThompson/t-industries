@@ -125,11 +125,14 @@ describe("shared bio prose", () => {
       expect(container.querySelectorAll("p")).toHaveLength(1);
     });
 
-    it("links the unchanged cities phrase to its canvas page", () => {
+    it("marks the unchanged cities phrase as a page link without work-link cues", () => {
       const { container } = renderCanvas();
       const trigger = findLink(container, "8 different cities across 3 continents");
 
       expect(trigger.getAttribute("href")).toBe("/places");
+      expect(trigger.textContent).toBe("8 different cities across 3 continents");
+      expect(trigger.classList.contains("canvas-page-link")).toBe(true);
+      expect(trigger.classList.contains("canvas-work-link")).toBe(false);
       expect(trigger.hasAttribute("role")).toBe(false);
     });
 

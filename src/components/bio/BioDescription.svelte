@@ -19,6 +19,7 @@
     >
     building and shipping production software at scale. I've lived in <InlinePhrase
         action={actions.places}
+        class="canvas-page-link"
         {appearance}>8 different cities across 3 continents</InlinePhrase
     >, which has given me a broad perspective on technology and problem-solving. I had
     just completed my <InlinePhrase action={actions.work('amazon')} {appearance} class="canvas-work-link"
