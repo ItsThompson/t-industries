@@ -14,11 +14,9 @@ export interface CityGroup {
 
 export type MapBounds = readonly [number, number, number, number];
 
-export interface LandGeography {
-    features: {
-        geometry: { type: 'Polygon'; coordinates: number[][][] }
-            | { type: 'MultiPolygon'; coordinates: number[][][][] };
-    }[];
+// TypeScript 5.4 omits the native popover source option.
+export interface ClusterPopoverElement extends HTMLDivElement {
+    showPopover(options?: { source: HTMLElement }): void;
 }
 
 export interface ClusterPopover {

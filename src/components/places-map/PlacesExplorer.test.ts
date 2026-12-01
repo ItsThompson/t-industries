@@ -6,7 +6,6 @@ import { base } from '$app/paths';
 import { CANVAS_PATH } from '$lib/routes';
 import { PlacesExplorer } from './index';
 import { installMapMeasurements } from './__mocks__/browser';
-import { LAND_PATH } from './geography';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
@@ -203,11 +202,12 @@ describe('places explorer', () => {
         }
     });
 
-    it('uses bundled geometry without scripts, tiles, images, or external map resources', async () => {
+    it('uses shared local geometry without scripts, tiles, or third-party map resources', async () => {
         const fetch = vi.spyOn(window, 'fetch');
         await setup();
         expect(document.querySelectorAll('script[src], img, iframe, link[rel="stylesheet"]')).toHaveLength(0);
-        expect(required('.coastline').getAttribute('d')).toBe(LAND_PATH);
+        expect(required('.coastline').getAttribute('href')).toBe(`${base}/places-map.svg#land`);
+        expect(document.querySelectorAll('.map-drawing path')).toHaveLength(0);
         await fireEvent.click(required('.city-list [data-city="taipei"]'));
         expect(required('.selection strong').textContent).toBe('Taipei');
         expect(fetch).not.toHaveBeenCalled();

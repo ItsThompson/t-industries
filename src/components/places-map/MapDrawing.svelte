@@ -1,11 +1,11 @@
 <script lang="ts">
+    import { base } from '$app/paths';
     import type { MapBounds } from './types';
-    import { GRID_PATH, LAND_PATH } from './geography';
 
     export let bounds: MapBounds;
 </script>
 
 <svg viewBox={bounds.join(' ')} aria-hidden="true" preserveAspectRatio="none">
-    <path class="graticule" d={GRID_PATH} />
-    <path class="coastline" fill-rule="evenodd" d={LAND_PATH} />
+    <use class="graticule" href="{base}/places-map.svg#grid" />
+    <use class="coastline" href="{base}/places-map.svg#land" />
 </svg>

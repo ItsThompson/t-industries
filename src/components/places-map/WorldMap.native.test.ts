@@ -23,10 +23,12 @@ describe('native cluster invokers', () => {
     it('toggles an open marker closed instead of dismissing before click and reopening', async () => {
         installMapMeasurements();
         restoreNative = installNativePopover();
+        const showPopover = vi.spyOn(HTMLElement.prototype, 'showPopover');
         render(PlacesExplorer);
         await tick();
         const cluster = required('[data-cluster="bath|swansea"]');
         await pointerClick(cluster);
+        expect(showPopover).toHaveBeenCalledWith({ source: cluster });
         expect(required('.cluster-popover').matches(':popover-open')).toBe(true);
         expect(document.activeElement).toBe(required('[data-cluster-city="bath"]'));
         await pointerClick(cluster);

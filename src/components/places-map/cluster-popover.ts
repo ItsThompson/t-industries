@@ -1,10 +1,10 @@
-import type { CityGroup, ClusterPopover } from './types';
+import type { CityGroup, ClusterPopover, ClusterPopoverElement } from './types';
 
 export function createClusterPopover(host: HTMLElement, onSelectCity: (cityId: string) => void): ClusterPopover {
     const document = host.ownerDocument;
     const view = document.defaultView;
     if (!view) throw new Error('Cluster popovers require a browser window.');
-    const popover = document.createElement('div');
+    const popover: ClusterPopoverElement = document.createElement('div');
     popover.id = 'places-cluster-popover';
     popover.className = 'cluster-popover';
     popover.setAttribute('popover', 'auto');
@@ -128,7 +128,7 @@ export function createClusterPopover(host: HTMLElement, onSelectCity: (cityId: s
             shouldRestoreFocus = true;
             trigger.focus({ preventScroll: true });
             trigger.setAttribute('aria-expanded', 'true');
-            if (hasNativePopover) popover.showPopover();
+            if (hasNativePopover) popover.showPopover({ source: trigger });
             popover.scrollTop = 0;
             position();
             popover.querySelector<HTMLButtonElement>('[data-cluster-city]')?.focus({ preventScroll: true });

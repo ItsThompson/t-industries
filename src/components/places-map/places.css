@@ -5,7 +5,7 @@
     --map-land: #c1d6d6;
     --map-line: #88a8aa;
     --map-grid: #7eaaab30;
-    --mark: #ef6360;
+    --mark: #a93532;
     --ink: var(--color-canvas-ink);
     --muted: var(--color-canvas-muted);
     color: var(--ink);

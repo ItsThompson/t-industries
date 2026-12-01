@@ -27,7 +27,7 @@ This is the source code for [t-industri.es](https://t-industri.es), my personal 
 - **Framework:** SvelteKit
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS + PostCSS
-- **Testing:** Vitest + Testing Library
+- **Testing:** Vitest + Testing Library + Playwright
 - **Deployment:** GitHub Pages (via GitHub Actions)
 - **Backend:** Google Sheets API (read-only, for dynamic content)
 
@@ -60,7 +60,18 @@ npm run dev
 | `npm run preview` | Preview production build |
 | `npm run check` | Run svelte-check type checking |
 | `npm run test` | Run unit tests |
+| `npm run test:e2e` | Build and run Chromium tests at desktop and mobile widths |
 | `npm run test:watch` | Run tests in watch mode |
+
+### Browser Tests
+
+Install Chromium before the first browser test run:
+
+```bash
+npx playwright install chromium
+```
+
+Run `npm run test:e2e` to test a fresh production build. The tests cover native keyboard navigation, color contrast, and shared map assets. CI installs Chromium and runs these tests automatically.
 
 ### Building for Production
 
