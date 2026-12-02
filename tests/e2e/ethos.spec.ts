@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const [index, item] of ETHOS_ITEMS.entries()) {
-    test(`homepage phrase opens ${item.title} on canvas`, async ({ page }) => {
+    test(`homepage phrase opens ${item.title} on the ethos board`, async ({ page }) => {
         await page.goto('/');
         const phrase = page.getByRole('link', { name: item.title.toLowerCase(), exact: true });
         await expect(phrase).toHaveAttribute('href', `/ethos?highlight=${item.id}`);
@@ -120,7 +120,7 @@ test('all content stays exposed, with neutral paper for unknown targets and no p
     await expect(page.locator('article')).toHaveCount(3);
     await expect(page.getByText('In practice', { exact: true })).toHaveCount(3);
     await expect(page.locator('article[data-selected="true"]')).toHaveCount(0);
-    await expect(page.getByText(/03 principles|Canvas study|Loose sheets|Walking the walk/)).toHaveCount(0);
+    await expect(page.getByText(/03 principles|Loose sheets|Walking the walk/)).toHaveCount(0);
     await expect(page.locator('details, .drag-handle, [data-concept]')).toHaveCount(0);
     for (const item of ETHOS_ITEMS) {
         const sheet = page.locator(`#${ethosAnchorId(item.id)}`);
@@ -165,10 +165,10 @@ test('reduced motion suppresses movement and transitions, including live prefere
     await expect(sheet).toHaveCSS('translate', 'none');
 });
 
-test('touch selection gives feedback without dragging or hiding content', async ({ browser }) => {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+test('touch selection gives feedback without dragging or hiding content', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const page = await context.newPage();
-    await page.goto('http://127.0.0.1:4179/ethos');
+    await page.goto('/ethos');
     await page.getByRole('link', { name: 'Continuous Learning', exact: true }).tap();
     const sheet = page.locator('#ethos-continuous-learning');
     await expect(sheet).toHaveAttribute('data-selected', 'true');
@@ -178,7 +178,7 @@ test('touch selection gives feedback without dragging or hiding content', async 
     await context.close();
 });
 
-test('static HTML exposes every paragraph before hydration and terminal ethos still works', async ({ request, page }) => {
+test('static HTML exposes every paragraph before hydration', async ({ request }) => {
     const response = await request.get('/ethos');
     expect(response.ok()).toBe(true);
     const html = await response.text();
@@ -186,8 +186,4 @@ test('static HTML exposes every paragraph before hydration and terminal ethos st
         expect(html).toContain(item.description);
         expect(html).toContain(item.walkingTheWalk);
     }
-    await page.goto('/terminal/ethos?highlight=continuous-learning&from=canvas');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('ETHOS');
-    await expect(page.locator('#ethos-continuous-learning')).toHaveAttribute('data-highlighted', 'true');
-    await expect(page.getByText(ETHOS_ITEMS[1].description, { exact: true })).toBeVisible();
 });

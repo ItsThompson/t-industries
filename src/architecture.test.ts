@@ -9,7 +9,7 @@ const production = Object.entries(sources).filter(([path]) =>
 function unitFor(path: string): string {
     const root = path.startsWith('/src/components/') ? '/src/components/' : '/src/lib/';
     const segments = path.slice(root.length).split('/');
-    const depth = ['terminal', 'server'].includes(segments[0]) ? 2 : 1;
+    const depth = segments[0] === 'server' ? 2 : 1;
     return root + segments.slice(0, depth).join('/');
 }
 
@@ -30,20 +30,18 @@ describe('feature ownership', () => {
             if (path === '/src/lib/theme.ts') continue;
             expect(path, `${path} must belong to a feature folder`).not.toMatch(/^\/src\/(components|lib)\/[^/]+\.(ts|svelte)$/);
             expect(sources, `${unitFor(path)} requires a public API`).toHaveProperty(`${unitFor(path)}/index.ts`);
-            expect(path).not.toContain('/components/canvas/');
             expect(path).not.toContain('/components/shared/');
             expect(path).not.toContain('/components/features/');
         }
     });
 
-    it('keeps lasting implementation independent of terminal and server implementation', () => {
+    it('keeps browser implementation independent of server implementation', () => {
         for (const [path, source] of production) {
-            if (path.includes('/terminal/') || path.includes('/server/')) continue;
+            if (path.includes('/server/')) continue;
             for (const match of source.matchAll(/(?:from\s*|import\s*(?:\(\s*)?)['"]([^'"]+)['"]/g)) {
                 const target = resolveImport(path, match[1]);
-                expect(target, `${path} imports ${target}`).not.toMatch(/\/src\/(components|lib)\/(terminal|server)(\/|$)/);
+                expect(target, `${path} imports ${target}`).not.toMatch(/\/src\/(components|lib)\/server(\/|$)/);
             }
-            expect(source, `${path} must inject presentation instead of page modes`).not.toMatch(/\bPageMode\b|\b(?:ACTIONS|TRIGGER|CARD)_BY_MODE\b|\bexport\s+let\s+mode\b|\bmode\s*===?\s*['"](?:terminal|canvas)['"]/);
         }
     });
 

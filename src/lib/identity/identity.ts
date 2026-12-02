@@ -4,18 +4,14 @@ export const identity: Identity = {
 	careerStartYear: 2019
 };
 
-export function calculateAge(options?: { floored: boolean }): number {
+export function calculateAge(): number {
 	const birthday = new Date(identity.birthday);
 	const now = new Date();
 	const diffMs = now.getTime() - birthday.getTime();
 	const msInADay = 86400000;
 	const diffDays = diffMs / msInADay;
 
-	if (options?.floored) {
-		return Math.floor(diffDays / 365.25);
-	}
-
-	return Math.round((diffDays / 365.25) * 100) / 100;
+	return Math.floor(diffDays / 365.25);
 }
 
 export function yearsOfExperience(): number {

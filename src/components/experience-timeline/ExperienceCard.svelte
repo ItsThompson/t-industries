@@ -29,7 +29,7 @@
         <img src="{base}/experience-art/doodles/{illustration.kind}.svg" alt="" aria-hidden="true"
             data-doodle={illustration.kind} width="180" height="100" draggable="false" />
     </span>
-    <article class="paper bg-canvas-raised">
+    <article class="paper bg-paper-raised">
         <h2>
             <button bind:this={cover} type="button" class="cover" aria-expanded={open}
                 aria-controls={descriptionId} on:click={toggle}>
@@ -42,7 +42,7 @@
                 {/if}
                 <span class="company">{experience.company}</span>
                 <span class="role">{experience.role}</span>
-                <span class="dates text-canvas-muted">{formatMonthIso(experience.startMonthIso)} to {formatMonthIso(experience.endMonthIso)}</span>
+                <span class="dates text-muted">{formatMonthIso(experience.startMonthIso)} to {formatMonthIso(experience.endMonthIso)}</span>
                 {#if !open}<span class="indicator" aria-hidden="true">+</span>{/if}
             </button>
         </h2>

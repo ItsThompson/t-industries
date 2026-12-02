@@ -1,20 +1,13 @@
 <script lang="ts">
-    import { lastingPhraseAppearance } from './appearance';
-    import type { NoteCard, PhraseAppearance } from './types';
+    import type { NoteCard } from './types';
 
     export let card: NoteCard;
-    export let appearance: PhraseAppearance = lastingPhraseAppearance;
-    export let accent: string;
     export let id: string;
-    export let activatable: boolean;
     export let open: boolean;
     export let left: number;
     export let top: number;
 
     let root: HTMLElement;
-
-    $: cardAppearance = appearance.card({ accent });
-    $: classes = `${cardAppearance.classes} ${open ? 'visible' : 'invisible'}`;
 
     export function measure(): DOMRect {
         return root.getBoundingClientRect();
@@ -25,12 +18,13 @@
     bind:this={root}
     {id}
     role="tooltip"
-    class={classes}
-    style={cardAppearance.style}
+    class="fixed z-50 block w-64 max-w-[calc(100vw-1rem)] text-left pointer-events-none note-surface border p-3 font-outfit"
+    class:visible={open}
+    class:invisible={!open}
     style:left="{left}px"
     style:top="{top}px"
 >
-    <span class={cardAppearance.labelClasses} style={cardAppearance.labelStyle}>{card.label}</span>
+    <span class="block mb-1.5 note-label">{card.label}</span>
     <!-- Rendered only while open so the image is never fetched on page load. -->
     {#if card.media && open}
         <img
@@ -43,9 +37,6 @@
         />
     {/if}
     {#if card.note}
-        <span class={cardAppearance.noteClasses}>{card.note}</span>
-    {/if}
-    {#if card.hint}
-        <span class={cardAppearance.hintClasses}>{card.hint}{#if activatable} &#8629;{/if}</span>
+        <span class="block note-copy">{card.note}</span>
     {/if}
 </span>

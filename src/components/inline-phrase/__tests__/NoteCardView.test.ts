@@ -2,14 +2,10 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 import NoteCardView from '../NoteCardView.svelte';
 import type { NoteScreenshot } from '..';
-import { lastingPhraseAppearance } from '..';
-import { terminalPhraseAppearance } from '../../terminal/bio/appearance';
+import type { ComponentProps } from 'svelte';
 import type { NoteCard } from '..';
-import { canvasTreatmentFor } from '$lib/styles/__tests__/stylesheet';
+import { treatmentFor } from '$lib/styles/__tests__/stylesheet';
 import { THEME_COLORS } from '$lib/theme';
-
-const ACCENT = '#FF6363';
-const RETURN_SYMBOL = '\u21B5';
 
 const MEDIA: NoteScreenshot = {
     staticAssetPathWithDeployBase: '/old-site.png',
@@ -21,19 +17,15 @@ const MEDIA: NoteScreenshot = {
 const CARD: NoteCard = {
     label: 'Label / Test',
     note: 'A note that is long enough to describe what the action reveals.',
-    hint: 'CLICK TO OPEN',
 };
 
-type Props = Record<string, unknown>;
+type Props = Partial<ComponentProps<NoteCardView>>;
 
 function renderCard(props: Props = {}) {
     return render(NoteCardView, {
         props: {
             card: CARD,
-            appearance: terminalPhraseAppearance,
-            accent: ACCENT,
             id: 'bio-note-test',
-            activatable: true,
             open: false,
             left: 0,
             top: 0,
@@ -70,25 +62,6 @@ describe('NoteCardView', () => {
         const { container } = renderCard({ card: { label: 'Label / Test', media: MEDIA } });
 
         expect(card(container).textContent).not.toContain('A note that is long enough');
-    });
-
-    it('leaves out the hint line when the card has no hint', () => {
-        const { container } = renderCard({ card: { label: 'Label / Test' } });
-
-        expect(card(container).textContent).not.toContain('CLICK TO OPEN');
-    });
-
-    it('shows the hint when the card names one', () => {
-        const { container } = renderCard();
-
-        expect(card(container).textContent).toContain('CLICK TO OPEN');
-    });
-
-    it('adds the return symbol only for a phrase that opens something', () => {
-        expect(card(renderCard().container).textContent).toContain(RETURN_SYMBOL);
-        expect(
-            card(renderCard({ activatable: false }).container).textContent
-        ).not.toContain(RETURN_SYMBOL);
     });
 
     it('stays hidden until the reader asks for it', () => {
@@ -148,31 +121,36 @@ describe('NoteCardView', () => {
         });
     });
 
-    describe('mode', () => {
-        it('draws the terminal card on black, edged in the accent', () => {
+    describe('card treatment', () => {
+        it('draws a raised card with no accent edge', () => {
             const element = card(renderCard().container);
-
-            expect(element.className).toContain('bg-black');
-            expect(element.getAttribute('style')).toContain('border-color');
-        });
-
-        it('draws the canvas card raised, with no accent edge', () => {
-            const element = card(renderCard({ appearance: lastingPhraseAppearance }).container);
             const style = element.getAttribute('style') ?? '';
 
-            expect(canvasTreatmentFor(element)['background-color']).toBe(THEME_COLORS.canvas.raised);
+            expect(treatmentFor(element)['background-color']).toBe(THEME_COLORS['paper-raised']);
             expect(element.className).not.toContain('bg-black');
             expect(style).not.toContain('border-color');
             expect(style).not.toContain('undefined');
         });
 
-        it('labels the canvas card in ink, so the accent never carries text', () => {
-            const element = card(renderCard({ appearance: lastingPhraseAppearance }).container);
+        it('labels and describes the card in ink without inline color styles', () => {
+            const element = card(renderCard().container);
             const label = element.firstElementChild;
+            const note = element.querySelector('.note-copy');
 
-            if (!label) throw new Error('No label rendered');
-            expect(canvasTreatmentFor(label).color).toBe(THEME_COLORS.canvas.ink);
+            if (!label || !note) throw new Error('No label or note rendered');
+            expect(treatmentFor(label).color).toBe(THEME_COLORS.ink);
+            expect(treatmentFor(note).color).toBe(THEME_COLORS.ink);
             expect(label.getAttribute('style')).toBeNull();
         });
+
+        it('preserves fixed, noninteractive placement and typography', () => {
+            const element = card(renderCard().container);
+
+            for (const className of ['fixed', 'z-50', 'block', 'w-64', 'max-w-[calc(100vw-1rem)]', 'text-left', 'pointer-events-none', 'border', 'p-3', 'font-outfit']) {
+                expect(element.classList.contains(className)).toBe(true);
+            }
+            expect(element.firstElementChild?.classList.contains('note-label')).toBe(true);
+        });
     });
+
 });

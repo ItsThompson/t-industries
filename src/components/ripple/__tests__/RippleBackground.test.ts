@@ -123,7 +123,7 @@ describe('RippleBackground', () => {
 
 	it('holds back when the press hits a link', async () => {
 		const link = document.createElement('a');
-		link.href = '/terminal';
+		link.href = '/experience';
 		document.body.appendChild(link);
 
 		render(RippleBackground);

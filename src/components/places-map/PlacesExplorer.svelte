@@ -1,6 +1,6 @@
 <script lang="ts">
     import { base } from '$app/paths';
-    import { CANVAS_PATH } from '$lib/routes';
+    import { HOME_PATH } from '$lib/routes';
     import { CITIES, CITY_COUNT, continentCount } from '$lib/cities';
     import WorldMap from './WorldMap.svelte';
     import RegionalMap from './RegionalMap.svelte';
@@ -19,9 +19,9 @@
     }
 </script>
 
-<main id="places" class="places-page relative font-outfit text-canvas-ink">
+<main id="places" class="places-page relative font-outfit text-ink">
     <header class="page-header">
-        <a class="back-link" href="{base}{CANVAS_PATH}">← The canvas</a>
+        <a class="back-link" href="{base}{HOME_PATH}">← Back to home</a>
         <div class="page-title-row">
             <h1>Places I’ve Called Home</h1>
             <div class="place-count">

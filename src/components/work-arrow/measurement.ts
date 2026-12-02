@@ -1,4 +1,4 @@
-import { ENTRY_INSET_PX, PHRASE_PADDING_PX, type Point } from '$lib/canvas-arrow';
+import { ENTRY_INSET_PX, PHRASE_PADDING_PX, type Point } from '$lib/arrow-geometry';
 import type { LineRect } from './types';
 
 export function layerFrame(svgElement: SVGSVGElement): { originX: number; originY: number; width: number } {

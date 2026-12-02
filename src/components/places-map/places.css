@@ -1,13 +1,13 @@
 .places-page {
-    --raised: var(--color-canvas-raised);
+    --raised: var(--color-paper-raised);
     --map-paper: #e4eff0;
     --map-water: #e1edef;
     --map-land: #c1d6d6;
     --map-line: #88a8aa;
     --map-grid: #7eaaab30;
     --mark: #a93532;
-    --ink: var(--color-canvas-ink);
-    --muted: var(--color-canvas-muted);
+    --ink: var(--color-ink);
+    --muted: var(--color-muted);
     color: var(--ink);
     line-height: normal;
 }

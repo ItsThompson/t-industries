@@ -20,6 +20,6 @@ describe("accents", () => {
   });
 
   it("takes the prose accent from the body text, so it reads as plain copy", () => {
-    expect(ACCENTS.secondary100).toBe(THEME_COLORS.secondary[100]);
+    expect(ACCENTS.pale).toBe(THEME_COLORS['pale-accent']);
   });
 });

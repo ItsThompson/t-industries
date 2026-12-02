@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onDestroy } from 'svelte';
-    import { DEFAULT_MIN_TURN_RADIUS } from '$lib/canvas-arrow';
+    import { DEFAULT_MIN_TURN_RADIUS } from '$lib/arrow-geometry';
     import { createWorkArrow } from './controller';
     import type { ArrowRequest, WorkArrowController } from './types';
 

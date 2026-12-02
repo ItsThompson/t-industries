@@ -102,7 +102,7 @@ export function draggableDecoration(
   }
 
   function handleRejectionEnd(event: AnimationEvent): void {
-    if (event.target !== node || event.animationName !== 'canvas-decoration-reject') return;
+    if (event.target !== node || event.animationName !== 'decoration-reject') return;
     if (!rejection) return;
     const returnTo = rejection;
     clearRejection();

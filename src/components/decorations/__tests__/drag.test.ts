@@ -74,7 +74,7 @@ function drag(image: HTMLImageElement, x: number, y: number): void {
   pointer(image, 'pointerup', startX + x, startY + y);
 }
 
-function finishWiggle(image: HTMLImageElement, animationName = 'canvas-decoration-reject'): void {
+function finishWiggle(image: HTMLImageElement, animationName = 'decoration-reject'): void {
   image.dispatchEvent(Object.assign(new Event('animationend', { bubbles: true }), { animationName }));
 }
 

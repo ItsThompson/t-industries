@@ -1,0 +1,135 @@
+.body-copy {
+  font-size: var(--text-body-size);
+  font-weight: var(--font-weight-light);
+  line-height: var(--text-body-leading);
+}
+
+.work-summary {
+  font-size: var(--text-summary-size);
+  font-weight: var(--font-weight-light);
+  line-height: var(--text-summary-leading);
+}
+
+.status-copy {
+  font-size: var(--text-action-size);
+  line-height: var(--text-leading-normal);
+  color: var(--muted);
+}
+
+.section-label {
+  font-size: var(--text-label-size);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+
+.highlight-band {
+  background-color: rgba(var(--band), var(--band-alpha));
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: var(--space-highlight-inline);
+  padding-block: var(--space-highlight-block);
+  margin-inline: var(--space-highlight-overlap);
+  border-radius: var(--radius-highlight);
+}
+
+.highlight-band:hover {
+  background-color: rgba(var(--band), var(--band-alpha-hover));
+}
+
+.highlight-band.work-link,
+.highlight-band.page-link {
+  text-decoration-line: underline;
+  text-decoration-color: rgb(var(--band));
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--space-link-underline);
+}
+
+.highlight-band.work-link::after,
+.highlight-band.page-link::after {
+  /* Keep decorative arrows with the last word and out of accessible names. */
+  font-size: var(--text-inline-indicator-size);
+}
+
+.highlight-band.work-link::after {
+  content: '\2060\00a0\2193' / '';
+}
+
+.highlight-band.page-link::after {
+  content: '\2060\00a0\2192' / '';
+}
+
+.text-link {
+  border-bottom-width: 2px;
+  border-color: var(--site-accent-soft);
+  padding-bottom: var(--space-link-padding);
+  font-size: var(--text-action-size);
+  font-weight: var(--font-weight-medium);
+}
+
+.text-link:hover {
+  border-color: var(--site-accent);
+}
+
+.project-link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--site-accent-soft);
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--space-link-underline);
+}
+
+.project-link:hover {
+  text-decoration-color: var(--site-accent);
+}
+
+.highlight-band,
+.text-link,
+.project-link {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-duration: var(--motion-feedback-duration);
+  transition-timing-function: var(--motion-feedback-easing);
+}
+
+.highlight-band:focus-visible,
+.text-link:focus-visible,
+.project-link:focus-visible,
+.focus-ring-wide:focus-visible,
+.focus-ring-strong:focus-visible {
+  outline-style: solid;
+  outline-width: 1px;
+  outline-offset: var(--space-focus-near);
+  outline-color: var(--ink);
+}
+
+.text-link:focus-visible,
+.focus-ring-wide:focus-visible,
+.focus-ring-strong:focus-visible {
+  outline-offset: var(--space-focus-wide);
+}
+
+.focus-ring-strong:focus-visible {
+  outline-width: 2px;
+}
+
+.note-surface {
+  background-color: var(--paper-raised);
+  border-color: var(--note-edge);
+  border-radius: var(--radius-note);
+  box-shadow: var(--note-shadow);
+}
+
+.note-label {
+  font-size: var(--text-label-size);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-note);
+  color: var(--ink);
+}
+
+.note-copy {
+  font-size: var(--text-note-size);
+  font-weight: var(--font-weight-light);
+  line-height: var(--text-leading-normal);
+  color: var(--ink);
+}

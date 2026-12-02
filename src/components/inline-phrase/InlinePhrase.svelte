@@ -1,16 +1,15 @@
 <script lang="ts">
     import { onMount, tick } from 'svelte';
-    import { lastingPhraseAppearance } from './appearance';
+    import { highlightBandStyle } from '$lib/highlight-style';
     import NoteCardView from './NoteCardView.svelte';
     import { isOffscreen, pickLine, placeCard, type Point, type Rect } from './placement';
     import { triggerFor } from './trigger';
-    import type { PhraseAction, PhraseAppearance } from './types';
+    import type { PhraseAction } from './types';
 
     const GAP = 8;
     const MARGIN = 8;
 
     export let action: PhraseAction;
-    export let appearance: PhraseAppearance = lastingPhraseAppearance;
     let className = '';
     export { className as class };
 
@@ -23,10 +22,8 @@
     let frameRequested = false;
 
     $: trigger = triggerFor(action);
-    $: triggerAppearance = appearance.trigger({ accent: action.accent, kind: action.kind });
     $: card = action.card ?? null;
     $: cardId = `bio-note-${action.target}`;
-    $: activatable = action.kind !== 'describe';
     $: activate = action.kind === 'describe' ? null : (action.onActivate ?? null);
 
     async function show(): Promise<void> {
@@ -66,18 +63,7 @@
     }
 
     function handleKeydown(event: KeyboardEvent): void {
-        if (event.key === 'Escape') {
-            hide();
-            return;
-        }
-
-        if (action.kind !== 'activate') return;
-        if (event.key !== 'Enter' && event.key !== ' ') return;
-
-        event.preventDefault();
-        // detail 0 marks a keyboard activation, matching the click an anchor gets
-        // from Enter, so the caller can decide whether to restore focus.
-        activate?.(new MouseEvent('click', { detail: 0 }), triggerElement);
+        if (event.key === 'Escape') hide();
     }
 
     function positionCard(): void {
@@ -135,8 +121,8 @@
     {...trigger.attributes}
     role={trigger.role}
     aria-describedby={card ? cardId : undefined}
-    class={[triggerAppearance.classes, className].filter(Boolean).join(' ')}
-    style={triggerAppearance.style}
+    class={['highlight-band', action.kind === 'describe' ? 'cursor-help' : '', className].filter(Boolean).join(' ')}
+    style={highlightBandStyle(action.accent)}
     on:click={handleClick}
     on:mouseenter={handlePointerEnter}
     on:mousemove={handlePointerMove}
@@ -148,9 +134,6 @@
         bind:this={cardView}
         id={cardId}
         {card}
-        {appearance}
-        accent={action.accent}
-        {activatable}
         {open}
         {left}
         {top}

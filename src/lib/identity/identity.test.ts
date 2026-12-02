@@ -17,28 +17,26 @@ describe('identity', () => {
 	});
 
 	describe('calculateAge', () => {
-		it('returns a 2-decimal-place value without options', () => {
+		it('returns whole years for the biography', () => {
+			vi.useFakeTimers();
+			vi.setSystemTime(new Date('2026-12-15T12:00:00Z'));
+
+			expect(calculateAge()).toBe(21);
+		});
+
+		it('returns the whole year count after a birthday', () => {
 			vi.useFakeTimers();
 			vi.setSystemTime(new Date('2026-05-11T12:00:00Z'));
 
 			const age = calculateAge();
-			expect(age).toBeGreaterThanOrEqual(21.0);
-			expect(age).toBeLessThan(21.1);
-		});
-
-		it('returns the floored year count when floored option is true', () => {
-			vi.useFakeTimers();
-			vi.setSystemTime(new Date('2026-05-11T12:00:00Z'));
-
-			const age = calculateAge({ floored: true });
 			expect(age).toBe(21);
 		});
 
-		it('returns an integer when floored', () => {
+		it('returns an integer between birthdays', () => {
 			vi.useFakeTimers();
 			vi.setSystemTime(new Date('2026-12-15T12:00:00Z'));
 
-			const age = calculateAge({ floored: true });
+			const age = calculateAge();
 			expect(Number.isInteger(age)).toBe(true);
 		});
 	});

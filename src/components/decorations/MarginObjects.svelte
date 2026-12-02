@@ -8,7 +8,7 @@
 <div class="margin-objects" aria-hidden="true">
     {#each objectIds as objectId (objectId)}
         <img
-            class="canvas-decoration {objectId}"
+            class="decoration {objectId}"
             use:draggableDecoration={DECORATION_SPRINGS[objectId]}
             src="{base}/decorations/{objectId}.svg"
             alt=""

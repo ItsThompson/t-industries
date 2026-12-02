@@ -1,8 +1,8 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { fireEvent } from "@testing-library/svelte";
 import { WorkArrow, type ArrowRequest } from '.';
-import { FADE_OUT_MS, FLIGHT_BASE_MS, FLIGHT_MIN_MS, FLIGHT_MAX_MS, FLIGHT_REFERENCE_LENGTH_PX } from '$lib/canvas-arrow';
-import { canvasBandColor } from "$lib/canvas-style";
+import { FADE_OUT_MS, FLIGHT_BASE_MS, FLIGHT_MIN_MS, FLIGHT_MAX_MS, FLIGHT_REFERENCE_LENGTH_PX } from '$lib/arrow-geometry';
+import { highlightBandColor } from "$lib/highlight-style";
 
 // jsdom reports zero for every rect, so the geometry is stubbed to a realistic
 // wide layout: phrase at x=600, entry edge at x=360, layer spanning the page.
@@ -212,7 +212,7 @@ describe("WorkArrow", () => {
 
     component.tryDraw(request(trigger, entry));
 
-    const darkened = canvasBandColor(LIGHT_ACCENT);
+    const darkened = highlightBandColor(LIGHT_ACCENT);
     expect(darkened).not.toBe(LIGHT_ACCENT);
     expect(strokePath().getAttribute("stroke")).toBe(darkened);
     expect(headPath().getAttribute("fill")).toBe(darkened);

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { triggerFor } from '../trigger';
 import type { PhraseAction } from '..';
 
@@ -19,22 +19,6 @@ describe('triggerFor', () => {
             element: 'a',
             attributes: { href: '/experience' },
             role: undefined,
-        });
-    });
-
-    it('gives an in-place phrase button semantics on a span, so it wraps like prose', () => {
-        const action: PhraseAction = {
-            kind: 'activate',
-            target: 'test',
-            accent: ACCENT,
-            card: CARD,
-            onActivate: vi.fn(),
-        };
-
-        expect(triggerFor(action)).toEqual({
-            element: 'span',
-            attributes: { tabindex: 0 },
-            role: 'button',
         });
     });
 

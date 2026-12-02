@@ -7,16 +7,6 @@ export function canonicalUrl(path: string): string {
 
 const ROUTES_ROOT = "/src/routes";
 
-export function stripRouteGroups(path: string): string {
-  const segments = path
-    .split("/")
-    .filter((segment) => segment !== "" && !/^\(.+\)$/.test(segment));
-
-  return `/${segments.join("/")}`;
-}
-
 export function routePathFromFile(filePath: string): string {
-  return stripRouteGroups(
-    filePath.replace(ROUTES_ROOT, "").replace(/\/?\+page\.svelte$/, ""),
-  );
+  return filePath.replace(ROUTES_ROOT, "").replace(/\/?\+page\.svelte$/, "") || "/";
 }

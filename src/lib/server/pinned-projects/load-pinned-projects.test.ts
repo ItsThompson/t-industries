@@ -12,13 +12,13 @@ describe('loadPinnedProjects', () => {
     it('uses the private token and the supplied fetch implementation', async () => {
         const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({
             data: { user: { pinnedItems: { nodes: [{
-                name: 'Example', description: null, url: 'https://github.com/example/project',
-                homepageUrl: null, primaryLanguage: null,
+                name: 'Example', url: 'https://github.com/example/project',
+                homepageUrl: null,
             }] } } },
         })));
         expect(await loadPinnedProjects(fetcher)).toEqual([{
-            name: 'Example', description: '', githubUrl: 'https://github.com/example/project',
-            homepageUrl: '', primaryLanguage: null,
+            name: 'Example', githubUrl: 'https://github.com/example/project',
+            homepageUrl: '',
         }]);
         const [url, options] = fetcher.mock.calls[0];
         expect(url).toBe('https://api.github.com/graphql');

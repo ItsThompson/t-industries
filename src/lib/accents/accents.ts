@@ -5,5 +5,5 @@ export const ACCENTS = {
   msd: "#009484",
   criisp: "#ABDBFA",
   primary: THEME_COLORS.primary,
-  secondary100: THEME_COLORS.secondary[100],
+  pale: THEME_COLORS['pale-accent'],
 } as const;

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/svelte';
 import { WorkEntry } from '.';
 import { highlights } from '$lib/experiences';
-import { hexToRgbTriplet } from '$lib/canvas-style';
+import { hexToRgbTriplet } from '$lib/highlight-style';
 
 const EXPERIENCE = highlights()[0];
 
@@ -30,7 +30,7 @@ describe('WorkEntry', () => {
     expect(view.container.textContent).not.toContain('Sep 2025 to Sep 2026');
   });
 
-  it('renders the highlight line the canvas promises', () => {
+  it('renders the experience highlight summary', () => {
     const { container } = render(WorkEntry, { props: { experience: EXPERIENCE } });
 
     expect(container.textContent).toContain(EXPERIENCE.highlightSummary);
@@ -76,7 +76,7 @@ describe('WorkEntry', () => {
   it('keeps the ink colors from the page rather than a fixed color', () => {
     const { container } = render(WorkEntry, { props: { experience: EXPERIENCE } });
 
-    expect(container.querySelector('.text-canvas-muted')).toBeTruthy();
+    expect(container.querySelector('.text-muted')).toBeTruthy();
     expect(container.innerHTML).not.toContain('text-white');
   });
 });
