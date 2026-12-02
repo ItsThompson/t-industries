@@ -1,20 +1,26 @@
 <script lang="ts">
     import { base } from '$app/paths';
     import { DECORATION_SPRINGS, draggableDecoration } from './drag';
-    import { objectPop, rowReveal } from './reveal';
+    import { objectPop } from './reveal';
+    import { REVEAL_DURATION_MS } from './reveal/constants';
 
     export let visible = false;
 
     const objectIds = ['skateboard', 'fidget-cube', 'rubiks-cube', 'electric-guitar', 'keyboard'] as const;
 </script>
 
-{#if visible}
-    <div class="margin-objects" aria-hidden="true" transition:rowReveal>
-        {#each objectIds as objectId, index (objectId)}
+<div
+    class="margin-objects"
+    class:visible
+    style:--reveal-duration={`${REVEAL_DURATION_MS}ms`}
+    aria-hidden="true"
+>
+    <div class="margin-objects-content">
+        {#each visible ? objectIds : [] as objectId, index (objectId)}
             <img
                 class="decoration {objectId}"
                 use:draggableDecoration={DECORATION_SPRINGS[objectId]}
-                transition:objectPop|global={index}
+                transition:objectPop={index}
                 src="{base}/decorations/{objectId}.svg"
                 alt=""
                 width="160"
@@ -26,7 +32,7 @@
             />
         {/each}
     </div>
-{/if}
+</div>
 
 <style>
     .margin-objects {
@@ -35,6 +41,10 @@
         inset: 0;
         pointer-events: none;
         user-select: none;
+    }
+
+    .margin-objects-content {
+        display: contents;
     }
 
     img {
@@ -55,17 +65,37 @@
     @media (max-width: 1080px) {
         .margin-objects {
             position: static;
+            display: grid;
+            grid-template-rows: 0fr;
+            margin-top: 0;
+            transition-property: grid-template-rows, margin-top;
+            transition-duration: var(--reveal-duration);
+            transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+        .margin-objects.visible {
+            grid-template-rows: 1fr;
+            margin-top: 30px;
+        }
+
+        .margin-objects-content {
             display: flex;
+            min-height: 0;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            margin-top: 30px;
         }
 
         img {
             position: static;
             width: calc((100% - 48px) / 5);
             max-width: 116px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .margin-objects {
+            transition: none;
         }
     }
 </style>

@@ -8,7 +8,7 @@ describe('OpeningComposition', () => {
   it('keeps the composition in place without drawings by default', () => {
     const { container } = render(OpeningComposition);
     expect(container.querySelector('.intro-composition')).not.toBeNull();
-    expect(container.querySelector('.opening-objects')).toBeNull();
+    expect(container.querySelector('.opening-objects img')).toBeNull();
     expect(container.querySelectorAll('img')).toHaveLength(0);
   });
 

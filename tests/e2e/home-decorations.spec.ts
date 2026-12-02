@@ -36,6 +36,51 @@ test('name toggles all ten drawings with native keyboard controls and resets on 
     await expect(page.getByText('click me', { exact: true })).toBeVisible();
 });
 
+for (const destination of [
+    { name: 'View all experience', heading: 'Experience' },
+    { name: /different cities across/, heading: 'Places I’ve Called Home' },
+    { name: 'global perspective', heading: 'Ethos.' },
+]) {
+    test(`navigation to ${destination.heading} skips decoration exit animations`, async ({ page }) => {
+        await page.getByRole('button', { name: 'Thompson Tong', exact: true }).click();
+        await expect(page.locator('.decoration')).toHaveCount(10);
+        await expect.poll(() => page.locator('.decoration').evaluateAll(images =>
+            images.flatMap(image => image.getAnimations()).length)).toBe(0);
+
+        const exits = await page.evaluateHandle(() => {
+            const started: string[] = [];
+            for (const image of document.querySelectorAll('.decoration')) {
+                image.addEventListener('outrostart', () => started.push(image.getAttribute('src') ?? ''));
+            }
+            return started;
+        });
+        await page.getByRole('link', { name: destination.name, exact: true }).click();
+        await expect(page.getByRole('heading', { level: 1, name: destination.heading, exact: true })).toBeVisible();
+        await expect(page.locator('.home-content')).toHaveCount(0);
+        expect(await exits.jsonValue()).toEqual([]);
+        await exits.dispose();
+    });
+}
+
+for (const phase of ['reveal', 'hide']) {
+    test(`navigation skips an unfinished decoration ${phase}`, async ({ page }) => {
+        const toggle = page.getByRole('button', { name: 'Thompson Tong', exact: true });
+        if (phase === 'hide') {
+            await toggle.click();
+            await expect.poll(() => page.locator('.decoration').evaluateAll(images =>
+                images.flatMap(image => image.getAnimations()).length)).toBe(0);
+        }
+
+        // Hold transition frames so navigation cannot pass by waiting for an animation to finish.
+        await page.clock.install();
+        await page.clock.pauseAt(new Date());
+        await toggle.dispatchEvent('click');
+        await page.getByRole('link', { name: 'View all experience', exact: true }).dispatchEvent('click');
+        await expect(page.getByRole('heading', { level: 1, name: 'Experience', exact: true })).toBeVisible();
+        await expect(page.locator('.home-content')).toHaveCount(0);
+    });
+}
+
 for (const group of ['opening-objects', 'margin-objects']) {
     test(`${group} grow in a stagger, overshoot, and jiggle without clipping`, async ({ page }) => {
         const toggle = page.getByRole('button', { name: 'Thompson Tong', exact: true });
@@ -104,8 +149,26 @@ test('hidden mobile drawings take no space and hiding restores the Work position
     await expect.poll(() => page.locator('.margin-objects').evaluate(element => element.getAnimations().length)).toBe(0);
     const expandedTop = await work.evaluate(element => element.getBoundingClientRect().top + window.scrollY);
     expect(expandedTop).toBeGreaterThan(initialTop + 30);
+    const row = page.locator('.margin-objects');
+    const expandedHeight = await row.evaluate(element => element.getBoundingClientRect().height);
     await toggle.click();
-    await expect(page.locator('.margin-objects')).toHaveCount(0);
+    const collapseSample = await row.evaluate(element => {
+        const animations = element.getAnimations();
+        if (!animations.length) throw new Error('Missing row collapse animation');
+        for (const animation of animations) {
+            animation.pause();
+            animation.currentTime = 400;
+        }
+        const height = element.getBoundingClientRect().height;
+        for (const animation of animations) animation.play();
+        return { height, overflow: getComputedStyle(element).overflow };
+    });
+    expect(collapseSample.height).toBeGreaterThan(0);
+    expect(collapseSample.height).toBeLessThan(expandedHeight);
+    expect(collapseSample.overflow).toBe('visible');
+    await expect(page.locator('.margin-objects img')).toHaveCount(0);
+    await expect(row).toHaveCSS('height', '0px');
+    await expect(row).toHaveCSS('margin-top', '0px');
     expect(await work.evaluate(element => element.getBoundingClientRect().top + window.scrollY)).toBeCloseTo(initialTop, 0);
 });
 

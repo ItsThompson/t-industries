@@ -8,9 +8,9 @@ afterEach(() => {
 });
 
 describe('MarginObjects', () => {
-  it('renders no row or drawings by default', () => {
+  it('keeps the row collapsed without drawings by default', () => {
     const { container } = render(MarginObjects);
-    expect(container.querySelector('.margin-objects')).toBeNull();
+    expect(container.querySelector('.margin-objects')?.classList.contains('visible')).toBe(false);
     expect(container.querySelectorAll('img')).toHaveLength(0);
   });
 

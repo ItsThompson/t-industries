@@ -81,8 +81,8 @@ describe('home', () => {
     expect(heading.querySelector('a, [aria-describedby], [role="tooltip"]')).toBeNull();
     expect(heading.querySelector('.highlight-band')).toBe(toggle);
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
-    expect(container.querySelector('.margin-objects')).toBeNull();
-    expect(container.querySelector('.opening-objects')).toBeNull();
+    expect(container.querySelector('.margin-objects img')).toBeNull();
+    expect(container.querySelector('.opening-objects img')).toBeNull();
     expect(container.querySelector('[role="tooltip"]')?.textContent).not.toContain(BIO_NAME);
   });
 

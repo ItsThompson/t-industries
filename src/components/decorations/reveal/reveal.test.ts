@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { TransitionConfig } from 'svelte/transition';
-import { objectPop, rowReveal } from '.';
+import { objectPop } from '.';
 
 function sample(config: TransitionConfig, progress: number): CSSStyleDeclaration {
     if (!config.css) throw new Error('Expected a CSS transition');
@@ -52,27 +52,7 @@ describe('objectPop', () => {
     });
 });
 
-describe('rowReveal', () => {
-    it('expands and collapses the row height and spacing without clipping the jiggles', () => {
-        const row = document.createElement('div');
-        row.style.cssText = 'position: static; height: 100px; margin-top: 30px;';
-        const transition = rowReveal(row);
-        expect(sample(transition, 0).height).toBe('0px');
-        expect(sample(transition, 0).marginTop).toBe('0px');
-        expect(sample(transition, 0.5).height).toBe('50px');
-        expect(sample(transition, 0.5).marginTop).toBe('15px');
-        expect(sample(transition, 1).height).toBe('100px');
-        expect(sample(transition, 1).overflow).toBe('');
-    });
-
-    it('does not animate the height of desktop drawings positioned over the page', () => {
-        const row = document.createElement('div');
-        row.style.position = 'absolute';
-        expect(rowReveal(row)).toEqual({ duration: 0 });
-    });
-});
-
-it('removes pop and row motion when the visitor prefers reduced motion', () => {
+it('removes pop motion when the visitor prefers reduced motion', () => {
     const query: MediaQueryList = {
         matches: true,
         media: '(prefers-reduced-motion: reduce)',
@@ -86,5 +66,4 @@ it('removes pop and row motion when the visitor prefers reduced motion', () => {
     vi.stubGlobal('matchMedia', () => query);
     const node = document.createElement('div');
     expect(objectPop(node, 0)).toEqual({ duration: 0 });
-    expect(rowReveal(node)).toEqual({ duration: 0 });
 });

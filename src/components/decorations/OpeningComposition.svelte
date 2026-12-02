@@ -9,25 +9,23 @@
 </script>
 
 <div class="intro-composition">
-    {#if visible}
-        <div class="opening-objects" aria-hidden="true">
-            {#each objectIds as objectId, index (objectId)}
-                <img
-                    class="decoration {objectId}"
-                    use:draggableDecoration={DECORATION_SPRINGS[objectId]}
-                    transition:objectPop|global={index}
-                    src="{base}/decorations/{objectId}.svg"
-                    alt=""
-                    width="160"
-                    height="160"
-                    loading="eager"
-                    fetchpriority="low"
-                    decoding="async"
-                    draggable="false"
-                />
-            {/each}
-        </div>
-    {/if}
+    <div class="opening-objects" aria-hidden="true">
+        {#each visible ? objectIds : [] as objectId, index (objectId)}
+            <img
+                class="decoration {objectId}"
+                use:draggableDecoration={DECORATION_SPRINGS[objectId]}
+                transition:objectPop={index}
+                src="{base}/decorations/{objectId}.svg"
+                alt=""
+                width="160"
+                height="160"
+                loading="eager"
+                fetchpriority="low"
+                decoding="async"
+                draggable="false"
+            />
+        {/each}
+    </div>
     <slot />
 </div>
 

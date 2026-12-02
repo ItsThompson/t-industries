@@ -62,7 +62,8 @@ for (const width of [320, 390, 768, 1024, 1440]) {
         await expect(hintArrow).toBeInViewport();
         await expect.poll(() => hintArrow.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
         await expect(page.locator('.opening-objects .decoration')).toHaveCount(0);
-        await expect(page.locator('.margin-objects')).toHaveCount(0);
+        await expect(page.locator('.margin-objects')).toHaveCSS('margin-top', '0px');
+        if (width <= 1080) await expect(page.locator('.margin-objects')).toHaveCSS('height', '0px');
         await page.getByRole('button', { name: 'Thompson Tong', exact: true }).click();
         const decorations = page.locator('.decoration');
         await expect(decorations).toHaveCount(10);
