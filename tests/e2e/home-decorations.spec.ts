@@ -1,5 +1,18 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { RND_API_ENDPOINT } from '../../src/lib/current-interests/constants';
+
+async function changeMotionPreference(page: Page, reducedMotion: 'reduce' | 'no-preference') {
+    const change = await page.evaluateHandle(() => {
+        const state = { received: false };
+        matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
+            state.received = true;
+        }, { once: true });
+        return state;
+    });
+    await page.emulateMedia({ reducedMotion });
+    await expect.poll(() => change.evaluate(state => state.received)).toBe(true);
+    await change.dispose();
+}
 
 test.beforeEach(async ({ page }) => {
     await page.route(RND_API_ENDPOINT, route =>
@@ -196,6 +209,78 @@ for (const drawing of ['.margin-objects .skateboard', '.opening-objects .macbook
         expect(restored.y).toBeCloseTo(original.y, 0);
     });
 }
+
+test('enabling reduced motion after reveal makes hiding immediate', async ({ page }) => {
+    const toggle = page.getByRole('button', { name: 'Thompson Tong', exact: true });
+    const objects = page.locator('.decoration');
+    await toggle.click();
+    await expect(objects).toHaveCount(10);
+    await expect.poll(() => objects.evaluateAll(images =>
+        images.flatMap(image => image.getAnimations()).length)).toBe(0);
+
+    await changeMotionPreference(page, 'reduce');
+    await page.clock.install();
+    await page.clock.pauseAt(new Date());
+    await toggle.dispatchEvent('click');
+    await page.clock.runFor(32);
+    await expect(objects).toHaveCount(0);
+});
+
+for (const phase of ['reveal', 'hide']) {
+    test(`enabling reduced motion settles an unfinished ${phase}`, async ({ page }) => {
+        const toggle = page.getByRole('button', { name: 'Thompson Tong', exact: true });
+        const objects = page.locator('.decoration');
+        if (phase === 'hide') {
+            await toggle.click();
+            await expect(objects).toHaveCount(10);
+            await expect.poll(() => objects.evaluateAll(images =>
+                images.flatMap(image => image.getAnimations()).length)).toBe(0);
+        }
+
+        await page.clock.install();
+        await page.clock.pauseAt(new Date());
+        await toggle.dispatchEvent('click');
+        const activeAnimations = await objects.evaluateAll(images => {
+            const animations = images.flatMap(image => image.getAnimations());
+            for (const animation of animations) animation.pause();
+            return animations.length;
+        });
+        expect(activeAnimations).toBe(10);
+        await changeMotionPreference(page, 'reduce');
+        await page.clock.runFor(32);
+
+        await expect(objects).toHaveCount(phase === 'reveal' ? 10 : 0);
+        expect(await objects.evaluateAll(images =>
+            images.flatMap(image => image.getAnimations()).length)).toBe(0);
+        await expect(toggle).toHaveAttribute('aria-pressed', String(phase === 'reveal'));
+        if (phase === 'reveal') {
+            for (const image of await objects.all()) {
+                await expect(image).toHaveCSS('opacity', '1');
+            }
+        }
+    });
+}
+
+test('disabling reduced motion restores animations for existing drawings', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const toggle = page.getByRole('button', { name: 'Thompson Tong', exact: true });
+    const objects = page.locator('.decoration');
+    await toggle.click();
+    await expect(objects).toHaveCount(10);
+    await changeMotionPreference(page, 'no-preference');
+    await expect.poll(() => objects.evaluateAll(images =>
+        images.flatMap(image => image.getAnimations()).length)).toBe(0);
+
+    await page.clock.install();
+    await page.clock.pauseAt(new Date());
+    await toggle.dispatchEvent('click');
+    await page.clock.runFor(32);
+    await expect(objects).toHaveCount(10);
+    expect(await objects.evaluateAll(images => images.every(image =>
+        image.getAnimations().length > 0))).toBe(true);
+    await page.clock.runFor(800);
+    await expect(objects).toHaveCount(0);
+});
 
 test('reduced motion reveals and hides without scale, rotation, or layout animations', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });

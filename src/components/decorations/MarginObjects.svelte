@@ -1,5 +1,6 @@
 <script lang="ts">
     import { base } from '$app/paths';
+    import { reducedMotion } from '$lib/motion-preference';
     import { DECORATION_SPRINGS, draggableDecoration } from './drag';
     import { objectPop } from './reveal';
     import { REVEAL_DURATION_MS } from './reveal/constants';
@@ -15,23 +16,26 @@
     style:--reveal-duration={`${REVEAL_DURATION_MS}ms`}
     aria-hidden="true"
 >
-    <div class="margin-objects-content">
-        {#each visible ? objectIds : [] as objectId, index (objectId)}
-            <img
-                class="decoration {objectId}"
-                use:draggableDecoration={DECORATION_SPRINGS[objectId]}
-                transition:objectPop={index}
-                src="{base}/decorations/{objectId}.svg"
-                alt=""
-                width="160"
-                height="160"
-                loading="lazy"
-                fetchpriority="low"
-                decoding="async"
-                draggable="false"
-            />
-        {/each}
-    </div>
+    <!-- Replace the container to clear cached transitions and active exits. -->
+    {#key $reducedMotion}
+        <div class="margin-objects-content">
+            {#each visible ? objectIds : [] as objectId, index (objectId)}
+                <img
+                    class="decoration {objectId}"
+                    use:draggableDecoration={DECORATION_SPRINGS[objectId]}
+                    transition:objectPop={index}
+                    src="{base}/decorations/{objectId}.svg"
+                    alt=""
+                    width="160"
+                    height="160"
+                    loading="lazy"
+                    fetchpriority="low"
+                    decoding="async"
+                    draggable="false"
+                />
+            {/each}
+        </div>
+    {/key}
 </div>
 
 <style>
