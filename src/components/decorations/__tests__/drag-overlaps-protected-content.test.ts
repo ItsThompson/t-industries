@@ -65,7 +65,7 @@ describe('overlapsProtectedContent', () => {
     expect(overlapsProtectedContent(page, { x: 200, y: 400 }, SIZE)).toBe(false);
   });
 
-  it('ignores controls outside the canvas page', () => {
+  it('ignores controls outside the decorated page', () => {
     const element = obstacle('a');
     root.appendChild(element);
     expect(overlapsProtectedContent(page, { x: 400, y: 320 }, SIZE)).toBe(false);

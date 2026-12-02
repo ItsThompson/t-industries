@@ -28,12 +28,12 @@
   --motion-feedback-duration: 150ms;
   --motion-feedback-easing: cubic-bezier(0.4, 0, 0.2, 1);
 
-  --canvas-paper: var(--color-canvas-base);
-  --canvas-paper-raised: var(--color-canvas-raised);
-  --canvas-text: var(--color-canvas-ink);
-  --canvas-text-muted: var(--color-canvas-muted);
-  --canvas-accent: var(--color-primary);
-  --canvas-accent-soft: rgba(var(--color-primary-rgb), 0.55);
-  --canvas-note-edge: rgba(var(--color-canvas-ink-rgb), 0.15);
-  --canvas-note-shadow: 0 10px 28px rgba(var(--color-canvas-ink-rgb), 0.13);
+  --paper: var(--color-paper);
+  --paper-raised: var(--color-paper-raised);
+  --ink: var(--color-ink);
+  --muted: var(--color-muted);
+  --site-accent: var(--color-primary);
+  --site-accent-soft: rgba(var(--color-primary-rgb), 0.55);
+  --note-edge: rgba(var(--color-ink-rgb), 0.15);
+  --note-shadow: 0 10px 28px rgba(var(--color-ink-rgb), 0.13);
 }

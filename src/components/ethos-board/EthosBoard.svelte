@@ -92,7 +92,7 @@
         align-items: start;
         gap: 50px;
         padding: 50px 28px 120px;
-        color: var(--canvas-text);
+        color: var(--ink);
         font-family: var(--font-body);
         line-height: normal;
     }

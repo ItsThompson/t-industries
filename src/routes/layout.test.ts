@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
-import CanvasLayout from './+layout.svelte';
+import RootLayout from './+layout.svelte';
 import { THEME_COLORS } from '$lib/theme';
 import { declarationsFor } from '$lib/styles/__tests__/stylesheet';
 
@@ -22,7 +22,7 @@ function stubMotionPreference(matches: boolean): void {
 	);
 }
 
-describe('(canvas) +layout', () => {
+describe('root layout', () => {
 	beforeEach(() => {
 		stubMotionPreference(false);
 		HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
@@ -38,8 +38,8 @@ describe('(canvas) +layout', () => {
 		vi.unstubAllGlobals();
 	});
 
-	it('lays a grain over the canvas at a strength that shows', () => {
-		const { container } = render(CanvasLayout);
+	it('lays visible grain over the paper background', () => {
+		const { container } = render(RootLayout);
 		const grain = container.querySelector('.mix-blend-multiply') as HTMLElement;
 
 		expect(grain.style.backgroundImage).toContain('/grain.svg');
@@ -47,7 +47,7 @@ describe('(canvas) +layout', () => {
 	});
 
 	it('paints the grain first and the ripples next, so both sit behind the text', () => {
-		const { container } = render(CanvasLayout);
+		const { container } = render(RootLayout);
 		const [first, second] = Array.from(container.children);
 
 		expect(first.className).toContain('mix-blend-multiply');
@@ -55,7 +55,7 @@ describe('(canvas) +layout', () => {
 	});
 
 	it('leaves the ripple canvas in the flow of the DOM, never above the text', () => {
-		const { container } = render(CanvasLayout);
+		const { container } = render(RootLayout);
 		const canvas = container.querySelector('canvas');
 
 		expect(canvas?.className).toContain('pointer-events-none');
@@ -66,28 +66,28 @@ describe('(canvas) +layout', () => {
 	it('leaves the ripples out when the reader asks for reduced motion', () => {
 		stubMotionPreference(true);
 
-		const { container } = render(CanvasLayout);
+		const { container } = render(RootLayout);
 
 		expect(container.querySelector('canvas')).toBeNull();
 	});
 
-	it('paints the body before hydration, so overscroll never shows the black site', () => {
-		render(CanvasLayout);
+	it('paints the paper background before hydration and during overscroll', () => {
+		render(RootLayout);
 
 		const style = Array.from(document.head.querySelectorAll('style')).map(element => element.textContent).join('\n');
 
-		expect(style).toContain('background-color: var(--color-canvas-base)');
-		expect(declarationsFor(':root')['--color-canvas-base']).toBe(THEME_COLORS.canvas.base);
+		expect(style).toContain('background-color: var(--color-paper)');
+		expect(declarationsFor(':root')['--color-paper']).toBe(THEME_COLORS.paper);
 	});
 
-	it('loads the Outfit family for every canvas route', () => {
-		render(CanvasLayout);
+	it('loads the Outfit family for every route', () => {
+		render(RootLayout);
 
 		expect(headHrefs().some((href) => href.includes('family=Outfit'))).toBe(true);
 	});
 
 	it('warms the font connections before the stylesheet asks for them', () => {
-		render(CanvasLayout);
+		render(RootLayout);
 
 		const preconnects = Array.from(document.head.querySelectorAll('link[rel="preconnect"]'));
 

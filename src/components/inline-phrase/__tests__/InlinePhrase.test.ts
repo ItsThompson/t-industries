@@ -4,7 +4,7 @@ import { tick } from 'svelte';
 import { InlinePhrase } from '..';
 import type { NoteScreenshot } from '..';
 import type { Activate, NoteCard, PhraseAction } from '..';
-import { canvasTreatmentFor } from '$lib/styles/__tests__/stylesheet';
+import { treatmentFor } from '$lib/styles/__tests__/stylesheet';
 import { THEME_COLORS } from '$lib/theme';
 
 const ACCENT = '#FF6363';
@@ -36,7 +36,7 @@ function navigate(props: { href?: string; card?: NoteCard; onActivate?: Activate
     };
 }
 
-function renderPhrase(action: PhraseAction) {
+function renderPhrase(action: PhraseAction = reveal()) {
     return render(InlinePhrase, { props: { action } });
 }
 
@@ -59,20 +59,20 @@ describe('InlinePhrase', () => {
 
     it('paints the trigger and card with the site treatments', () => {
         const { container } = render(InlinePhrase, { props: { action: reveal() } });
-        expect(canvasTreatmentFor(trigger(container))['background-color']).toBe('rgba(var(--band), var(--band-alpha))');
+        expect(treatmentFor(trigger(container))['background-color']).toBe('rgba(var(--band), var(--band-alpha))');
         expect(trigger(container).className).toContain('cursor-help');
-        expect(canvasTreatmentFor(cardFor(container))['background-color']).toBe(THEME_COLORS.canvas.raised);
+        expect(treatmentFor(cardFor(container))['background-color']).toBe(THEME_COLORS['paper-raised']);
         expect(trigger(container).className).not.toContain('border-dotted');
     });
 
     it('adds caller classes to the trigger without replacing its appearance', () => {
         const { container } = render(InlinePhrase, {
-            props: { action: navigate(), class: 'canvas-work-link' },
+            props: { action: navigate(), class: 'work-link' },
         });
         const element = trigger(container);
 
-        expect(element.classList.contains('canvas-work-link')).toBe(true);
-        expect(element.classList.contains('canvas-band')).toBe(true);
+        expect(element.classList.contains('work-link')).toBe(true);
+        expect(element.classList.contains('highlight-band')).toBe(true);
         expect(element.getAttribute('href')).toBe('/experience');
         expect(element.style.getPropertyValue('--band')).toBe('255,99,99');
         expect(element.className).toBe(element.className.trim());
@@ -424,19 +424,15 @@ describe('InlinePhrase', () => {
     });
 
     describe('highlight and card treatments', () => {
-        function canvasPhrase(action: PhraseAction = reveal()) {
-            return renderPhrase(action);
-        }
-
         it('paints a band behind the words instead of a dotted underline', () => {
-            const element = trigger(canvasPhrase().container);
+            const element = trigger(renderPhrase().container);
 
-            expect(canvasTreatmentFor(element)['background-color']).toBe('rgba(var(--band), var(--band-alpha))');
+            expect(treatmentFor(element)['background-color']).toBe('rgba(var(--band), var(--band-alpha))');
             expect(element.className).not.toContain('border-dotted');
         });
 
         it('takes the band color from the accent, without painting the glyphs', () => {
-            const element = trigger(canvasPhrase().container);
+            const element = trigger(renderPhrase().container);
 
             expect(element.style.getPropertyValue('--band')).toBe('255,99,99');
             expect(element.style.getPropertyValue('--band-alpha')).toBe('0.4');
@@ -445,39 +441,39 @@ describe('InlinePhrase', () => {
         });
 
         it('clones the band across lines, so a wrapped phrase keeps its edges', () => {
-            expect(canvasTreatmentFor(trigger(canvasPhrase().container))).toMatchObject({
+            expect(treatmentFor(trigger(renderPhrase().container))).toMatchObject({
                 'box-decoration-break': 'clone', '-webkit-box-decoration-break': 'clone',
             });
         });
 
-        it('outlines focus in ink, because a light accent is invisible on canvas', () => {
-            expect(canvasTreatmentFor(trigger(canvasPhrase().container), ':focus-visible')['outline-color']).toBe(THEME_COLORS.canvas.ink);
+        it('outlines focus in ink, because a light accent is invisible on paper', () => {
+            expect(treatmentFor(trigger(renderPhrase().container), ':focus-visible')['outline-color']).toBe(THEME_COLORS.ink);
         });
 
-        it('renders the card on a canvas card rather than a black one', () => {
-            const { container } = canvasPhrase();
+        it('renders the card on raised paper', () => {
+            const { container } = renderPhrase();
 
-            expect(canvasTreatmentFor(cardFor(container))['background-color']).toBe(THEME_COLORS.canvas.raised);
+            expect(treatmentFor(cardFor(container))['background-color']).toBe(THEME_COLORS['paper-raised']);
             expect(cardFor(container).className).not.toContain('bg-black');
         });
 
         it('keeps the accent border off the card', () => {
-            const style = cardFor(canvasPhrase().container).getAttribute('style') ?? '';
+            const style = cardFor(renderPhrase().container).getAttribute('style') ?? '';
 
             expect(style).not.toContain('border-color');
             expect(style).not.toContain('undefined');
         });
 
         it('labels the card in ink, so the accent never carries text', () => {
-            const label = cardFor(canvasPhrase().container).firstElementChild;
+            const label = cardFor(renderPhrase().container).firstElementChild;
 
             if (!label) throw new Error('No label rendered');
-            expect(canvasTreatmentFor(label).color).toBe(THEME_COLORS.canvas.ink);
+            expect(treatmentFor(label).color).toBe(THEME_COLORS.ink);
             expect(label.getAttribute('style')).toBeNull();
         });
 
         it('gives a reveal-only phrase the help cursor, and no destination', () => {
-            const { container } = canvasPhrase();
+            const { container } = renderPhrase();
             const element = trigger(container);
 
             expect(element.tagName).toBe('SPAN');
@@ -490,13 +486,13 @@ describe('InlinePhrase', () => {
         });
 
         it('keeps the navigation cursor on a phrase that goes somewhere', () => {
-            const { container } = canvasPhrase(navigate());
+            const { container } = renderPhrase(navigate());
 
             expect(trigger(container).className).not.toContain('cursor-help');
         });
 
-        it('keeps the card position logic, so a canvas card lands on its line', async () => {
-            const { container } = canvasPhrase();
+        it('keeps the card position logic, so a note card lands on its line', async () => {
+            const { container } = renderPhrase();
             const element = trigger(container);
             element.getClientRects = () => [new DOMRect(0, 100, 300, 20)] as unknown as DOMRectList;
             element.getBoundingClientRect = () => new DOMRect(0, 100, 300, 20);

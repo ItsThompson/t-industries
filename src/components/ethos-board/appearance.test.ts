@@ -16,8 +16,8 @@ describe('ethos sheet appearance', () => {
 
     it('keeps body and small label text above WCAG AA contrast on every sheet background', () => {
         for (const appearance of Object.values(ETHOS_APPEARANCE)) {
-            for (const paper of [THEME_COLORS.canvas.raised, appearance.selectedPaper]) {
-                expect(wcagContrast(THEME_COLORS.canvas.ink, paper)).toBeGreaterThanOrEqual(4.5);
+            for (const paper of [THEME_COLORS['paper-raised'], appearance.selectedPaper]) {
+                expect(wcagContrast(THEME_COLORS.ink, paper)).toBeGreaterThanOrEqual(4.5);
                 expect(wcagContrast(appearance.labelInk, paper)).toBeGreaterThanOrEqual(4.5);
             }
         }

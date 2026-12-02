@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount, tick } from 'svelte';
-    import { canvasBandStyle } from '$lib/canvas-style';
+    import { highlightBandStyle } from '$lib/highlight-style';
     import NoteCardView from './NoteCardView.svelte';
     import { isOffscreen, pickLine, placeCard, type Point, type Rect } from './placement';
     import { triggerFor } from './trigger';
@@ -121,8 +121,8 @@
     {...trigger.attributes}
     role={trigger.role}
     aria-describedby={card ? cardId : undefined}
-    class={['canvas-band', action.kind === 'describe' ? 'cursor-help' : '', className].filter(Boolean).join(' ')}
-    style={canvasBandStyle(action.accent)}
+    class={['highlight-band', action.kind === 'describe' ? 'cursor-help' : '', className].filter(Boolean).join(' ')}
+    style={highlightBandStyle(action.accent)}
     on:click={handleClick}
     on:mouseenter={handlePointerEnter}
     on:mousemove={handlePointerMove}

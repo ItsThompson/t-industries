@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { CITIES } from "$lib/cities";
 import { base } from "$app/paths";
-import { CANVAS_PATH } from "$lib/routes";
+import { HOME_PATH } from "$lib/routes";
 import { PlacesExplorer } from "./index";
 import { installMapMeasurements } from "./__mocks__/browser";
 
@@ -27,12 +27,12 @@ async function setup(width = 1094) {
 }
 
 describe("places explorer", () => {
-  it("renders only the complete canvas page and canonical cities", async () => {
+  it("renders only the complete places page and canonical cities", async () => {
     await setup();
     expect(required("h1").textContent).toBe("Places I’ve Called Home");
     expect(document.querySelectorAll("main")).toHaveLength(1);
     expect(required(".back-link").getAttribute("href")).toBe(
-      `${base}${CANVAS_PATH}`,
+      `${base}${HOME_PATH}`,
     );
     expect(document.querySelectorAll(".city-list button")).toHaveLength(
       CITIES.length,

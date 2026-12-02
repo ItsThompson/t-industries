@@ -2,7 +2,7 @@
     import { base } from '$app/paths';
     import '$lib/styles/tokens.css';
     import '$lib/styles/global.css';
-    import '$lib/styles/canvas.css';
+    import '$lib/styles/site.css';
     import {
         GOOGLE_FONTS_ORIGIN,
         GOOGLE_FONTS_STATIC_ORIGIN,
@@ -20,7 +20,7 @@
     <!-- Paint before hydration so direct loads and overscroll share the paper background. -->
     <style>
         body {
-            background-color: var(--color-canvas-base);
+            background-color: var(--color-paper);
         }
     </style>
 </svelte:head>

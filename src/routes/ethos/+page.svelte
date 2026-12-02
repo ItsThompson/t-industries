@@ -1,7 +1,7 @@
 <script lang="ts">
     import { base } from '$app/paths';
-    import { CANVAS_PATH } from '$lib/routes';
-    import { EthosCanvas } from '../../components/ethos-canvas';
+    import { HOME_PATH } from '$lib/routes';
+    import { EthosBoard } from '../../components/ethos-board';
     import { Seo } from '../../components/seo';
 </script>
 
@@ -10,12 +10,12 @@
     description="Explore Thompson Tong's principles: global perspective, continuous learning, and impactful purpose, with experiences that put each into practice."
 />
 
-<main class="ethos-page relative font-outfit text-canvas-ink">
+<main class="ethos-page relative font-outfit text-ink">
     <header>
-        <a href={`${base}${CANVAS_PATH}`} class="back text-canvas-muted canvas-focus-strong">← Back to home</a>
+        <a href={`${base}${HOME_PATH}`} class="back text-muted focus-ring-strong">← Back to home</a>
         <h1>Ethos.</h1>
     </header>
-    <EthosCanvas />
+    <EthosBoard />
 </main>
 
 <style>

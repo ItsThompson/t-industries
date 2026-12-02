@@ -3,7 +3,7 @@ import { render, cleanup, fireEvent } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { BioDescription } from '..';
 import { CITIES } from '$lib/cities';
-import { canvasTreatmentFor } from '$lib/styles/__tests__/stylesheet';
+import { treatmentFor } from '$lib/styles/__tests__/stylesheet';
 
 function findLink(container: HTMLElement, text: string): HTMLAnchorElement {
   const link = Array.from(container.querySelectorAll("a")).find((candidate) =>
@@ -40,7 +40,7 @@ describe("shared bio prose", () => {
   });
 
   describe("biography phrases", () => {
-    function renderCanvas() {
+    function renderBio() {
       return render(BioDescription);
     }
 
@@ -86,7 +86,7 @@ describe("shared bio prose", () => {
     }
 
     it("keeps the bio prose word for word", () => {
-      const { container } = renderCanvas();
+      const { container } = renderBio();
       const text = container.textContent ?? "";
 
       expect(text).toContain("year old software engineer");
@@ -96,7 +96,7 @@ describe("shared bio prose", () => {
     });
 
     it("keeps the phrases flush with the punctuation after them, cards or not", () => {
-      const { container } = renderCanvas();
+      const { container } = renderBio();
       const prose = proseWithoutNotes(container);
 
       expect(prose).toContain("placement at Amazon, and");
@@ -105,7 +105,7 @@ describe("shared bio prose", () => {
     });
 
     it("sends each named role to the entry further down the page", () => {
-      const { container } = renderCanvas();
+      const { container } = renderBio();
 
       expect(findLink(container, "placement at Amazon").getAttribute("href")).toBe(
         "#experience-amazon",
@@ -122,24 +122,24 @@ describe("shared bio prose", () => {
     });
 
     it("marks only the three work links for persistent directional cues", () => {
-      const { container } = renderCanvas();
+      const { container } = renderBio();
       const links = container.querySelectorAll("a");
 
       expect(links).toHaveLength(4);
       for (const link of links) {
-        expect(link.classList.contains("canvas-band")).toBe(true);
+        expect(link.classList.contains("highlight-band")).toBe(true);
       }
       for (const text of ["placement at Amazon", "LLMOps at MSD", "programming research assistant for CRIISP"]) {
-        expect(findLink(container, text).classList.contains("canvas-work-link")).toBe(true);
+        expect(findLink(container, text).classList.contains("work-link")).toBe(true);
       }
-      expect(container.querySelectorAll(".canvas-work-link")).toHaveLength(3);
+      expect(container.querySelectorAll(".work-link")).toHaveLength(3);
       for (const note of container.querySelectorAll("[aria-describedby]")) {
-        expect(note.classList.contains("canvas-work-link")).toBe(false);
+        expect(note.classList.contains("work-link")).toBe(false);
       }
     });
 
     it("leaves the role links without a card, since the entry below says the same thing", async () => {
-      const { container } = renderCanvas();
+      const { container } = renderBio();
       const link = findLink(container, "placement at Amazon");
 
       expect(link.hasAttribute("aria-describedby")).toBe(false);
@@ -154,24 +154,24 @@ describe("shared bio prose", () => {
     });
 
     it("contains only the biography paragraph", () => {
-      const { container } = renderCanvas();
+      const { container } = renderBio();
       expect(container.textContent).not.toContain("I'm deeply curious");
       expect(container.querySelectorAll("p")).toHaveLength(1);
     });
 
     it("marks the unchanged cities phrase as a page link without work-link cues", () => {
-      const { container } = renderCanvas();
+      const { container } = renderBio();
       const trigger = findLink(container, "8 different cities across 3 continents");
 
       expect(trigger.getAttribute("href")).toBe("/places");
       expect(trigger.textContent).toBe("8 different cities across 3 continents");
-      expect(trigger.classList.contains("canvas-page-link")).toBe(true);
-      expect(trigger.classList.contains("canvas-work-link")).toBe(false);
+      expect(trigger.classList.contains("page-link")).toBe(true);
+      expect(trigger.classList.contains("work-link")).toBe(false);
       expect(trigger.hasAttribute("role")).toBe(false);
     });
 
     it("names every city in the note, so the phrase still explains itself", async () => {
-      const { container } = renderCanvas();
+      const { container } = renderBio();
       const trigger = findTrigger(container, "8 different cities");
 
       await fireEvent.mouseEnter(trigger);
@@ -184,7 +184,7 @@ describe("shared bio prose", () => {
     });
 
     it("opens no modal when the cities phrase is clicked", async () => {
-      const { container } = renderCanvas();
+      const { container } = renderBio();
       const link = findLink(container, "8 different cities");
       link.addEventListener('click', (event) => event.preventDefault(), { once: true });
 
@@ -195,7 +195,7 @@ describe("shared bio prose", () => {
     });
 
     it("opens no modal when the experience phrase is clicked", async () => {
-      const { container } = renderCanvas();
+      const { container } = renderBio();
 
       await fireEvent.click(findTrigger(container, "years of experience"));
       await tick();
@@ -204,7 +204,7 @@ describe("shared bio prose", () => {
     });
 
     it("still previews the 2019 screenshot on hover", async () => {
-      const { container } = renderCanvas();
+      const { container } = renderBio();
       const trigger = findTrigger(container, "years of experience");
 
       await fireEvent.mouseEnter(trigger);
@@ -221,14 +221,14 @@ describe("shared bio prose", () => {
     });
 
     it("paints every phrase as a highlighter band", () => {
-      const { container } = renderCanvas();
+      const { container } = renderBio();
       const phrases = Array.from(
         container.querySelectorAll<HTMLElement>('a, span[tabindex="0"]'),
       );
 
       expect(phrases).toHaveLength(5);
       for (const trigger of phrases) {
-        expect(canvasTreatmentFor(trigger)['background-color']).toBe('rgba(var(--band), var(--band-alpha))');
+        expect(treatmentFor(trigger)['background-color']).toBe('rgba(var(--band), var(--band-alpha))');
         expect(trigger.className).not.toContain("border-dotted");
       }
     });

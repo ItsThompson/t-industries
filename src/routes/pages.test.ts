@@ -171,7 +171,7 @@ describe("route pages", () => {
     }
   });
 
-  it("puts the person first in the canvas title, so a name query matches it", () => {
+  it("puts the person first in the home title, so a name query matches it", () => {
     const { unmount } = renderRoute(ROUTES[0]);
 
     expect(document.title.startsWith(BIO_NAME)).toBe(true);

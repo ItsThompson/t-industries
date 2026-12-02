@@ -10,8 +10,8 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); resetAfterNavigate(); resetPageRoute(); vi.restoreAllMocks(); });
 
-describe('canvas experience route', () => {
-  it('has one heading, canonical metadata, and a real link back to the canvas', () => {
+describe('experience route', () => {
+  it('has one heading, canonical metadata, and a real link back to home', () => {
     const view = render(ExperiencePage);
     expect(view.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(view.getByRole('link', { name: '← Back to home' }).getAttribute('href')).toBe('/');

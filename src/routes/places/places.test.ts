@@ -15,7 +15,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("canvas places route", () => {
+describe("places route", () => {
   it("renders the places page with canonical metadata and a real link back", () => {
     const view = render(PlacesPage);
     expect(view.getAllByRole("heading", { level: 1 })).toHaveLength(1);

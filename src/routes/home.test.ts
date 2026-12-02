@@ -1,14 +1,14 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, cleanup, fireEvent, waitFor } from '@testing-library/svelte';
-import CanvasPage from './+page.svelte';
+import HomePage from './+page.svelte';
 import { resetPageRoute, setPageRoute } from '$lib/__mocks__/app-stores';
 import { ACCENTS } from '$lib/accents';
 import { BIO_NAME } from '$lib/bio';
 import { ETHOS_ITEMS } from '$lib/ethos';
 import { highlights } from '$lib/experiences';
 import type { PinnedProject } from '$lib/github';
-import { hexToRgbTriplet, canvasBandColor } from '$lib/canvas-style';
-import { canvasTreatmentFor } from '$lib/styles/__tests__/stylesheet';
+import { hexToRgbTriplet, highlightBandColor } from '$lib/highlight-style';
+import { treatmentFor } from '$lib/styles/__tests__/stylesheet';
 import { THEME_COLORS } from '$lib/theme';
 
 beforeEach(() => {
@@ -18,7 +18,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 function renderPage(projects: PinnedProject[] = []) {
   setPageRoute('/');
-  return render(CanvasPage, { props: { data: { projects } } });
+  return render(HomePage, { props: { data: { projects } } });
 }
 
 function workHeadings(container: HTMLElement): string[] {
@@ -35,7 +35,7 @@ function ethosLinks(container: HTMLElement): HTMLAnchorElement[] {
   return Array.from(ethosSection?.querySelectorAll('a[href*="?highlight="]') ?? []);
 }
 
-describe('canvas', () => {
+describe('home', () => {
   beforeEach(() => {
     setPageRoute('/');
   });
@@ -54,12 +54,12 @@ describe('canvas', () => {
     );
     expect(paragraphs).toHaveLength(3);
     for (const paragraph of paragraphs) {
-      expect(canvasTreatmentFor(paragraph)).toMatchObject({
+      expect(treatmentFor(paragraph)).toMatchObject({
         'font-size': '1.1875rem', 'font-weight': '300', 'line-height': '1.65',
       });
     }
     for (const label of container.querySelectorAll('section h2')) {
-      expect(canvasTreatmentFor(label)).toMatchObject({
+      expect(treatmentFor(label)).toMatchObject({
         'font-size': '10px', 'font-weight': '600', 'letter-spacing': '0.14em',
       });
     }
@@ -78,7 +78,7 @@ describe('canvas', () => {
     const heading = container.querySelector('h1')!;
     expect(heading.textContent).toContain(BIO_NAME);
     expect(heading.querySelector('a, button, [tabindex], [aria-describedby], [role="tooltip"]')).toBeNull();
-    expect(heading.querySelector('.canvas-band')).toBeNull();
+    expect(heading.querySelector('.highlight-band')).toBeNull();
     expect(container.querySelector('[role="tooltip"]')?.textContent).not.toContain(BIO_NAME);
   });
 
@@ -207,17 +207,17 @@ describe('canvas', () => {
     });
   });
 
-  it('paints every ethos link as a band, matching the other canvas highlights', () => {
+  it('paints every ethos link as a band, matching the other highlights', () => {
     const { container } = renderPage();
 
     ethosLinks(container).forEach((link) => {
-      expect(canvasTreatmentFor(link)).toMatchObject({
+      expect(treatmentFor(link)).toMatchObject({
         'background-color': 'rgba(var(--band), var(--band-alpha))',
         'box-decoration-break': 'clone', '-webkit-box-decoration-break': 'clone',
       });
-      expect(canvasTreatmentFor(link, ':focus-visible')['outline-color']).toBe(THEME_COLORS.canvas.ink);
+      expect(treatmentFor(link, ':focus-visible')['outline-color']).toBe(THEME_COLORS.ink);
       expect(link.style.getPropertyValue('--band')).toBe(
-        hexToRgbTriplet(canvasBandColor(ACCENTS.primary)),
+        hexToRgbTriplet(highlightBandColor(ACCENTS.primary)),
       );
     });
   });
@@ -263,18 +263,18 @@ describe('canvas', () => {
     const { container } = renderPage();
     const wrapper = container.firstElementChild;
 
-    expect(wrapper?.className).toContain('text-canvas-ink');
+    expect(wrapper?.className).toContain('text-ink');
     expect(wrapper?.className).toContain('font-outfit');
-    expect(wrapper?.className).not.toContain('bg-canvas-base');
+    expect(wrapper?.className).not.toContain('bg-paper');
   });
 
-  it('lays no grain of its own, since the layout owns the canvas backdrop', () => {
+  it('lays no grain of its own, since the layout owns the page backdrop', () => {
     const { container } = renderPage();
 
     expect(container.querySelector('.mix-blend-multiply')).toBeNull();
   });
 
-  it('canonicalises to the site root, which is where the canvas lives', () => {
+  it('canonicalizes to the site root', () => {
     renderPage();
 
     expect(
@@ -320,7 +320,7 @@ function spokenText(element: HTMLElement | undefined): string {
   return (copy.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
 
-describe('canvas projects line', () => {
+describe('home projects line', () => {
   beforeEach(() => {
     setPageRoute('/');
   });
@@ -359,7 +359,7 @@ describe('canvas projects line', () => {
     ]);
   });
 
-  it('opens each project in a new tab, leaving the canvas in place', () => {
+  it('opens each project in a new tab, leaving the home page in place', () => {
     const { container } = renderPage(PROJECTS);
 
     projectLinks(container).forEach((link) => {
@@ -372,8 +372,8 @@ describe('canvas projects line', () => {
     const { container } = renderPage(PROJECTS);
 
     projectLinks(container).forEach((link) => {
-      expect(canvasTreatmentFor(link)['text-decoration-line']).toBe('underline');
-      expect(canvasTreatmentFor(link)['background-color']).toBeUndefined();
+      expect(treatmentFor(link)['text-decoration-line']).toBe('underline');
+      expect(treatmentFor(link)['background-color']).toBeUndefined();
       expect(link.querySelector('[aria-hidden="true"]')?.textContent).toBe('↗');
     });
   });

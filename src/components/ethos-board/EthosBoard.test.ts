@@ -4,7 +4,7 @@ import { tick } from 'svelte';
 import { buildAfterNavigate, resetAfterNavigate, triggerAfterNavigate } from '$lib/__mocks__/app-navigation';
 import { setPageUrl } from '$lib/__mocks__/app-stores';
 import { ETHOS_ITEMS, ethosAnchorId } from '$lib/ethos';
-import EthosCanvas from './EthosCanvas.svelte';
+import EthosBoard from './EthosBoard.svelte';
 import { captureEthosNavigation } from './navigation-intent';
 
 let frames: Map<number, FrameRequestCallback>;
@@ -68,9 +68,9 @@ afterEach(() => {
     Reflect.deleteProperty(Element.prototype, 'animate');
 });
 
-describe('canvas ethos content', () => {
+describe('ethos board content', () => {
     it('exposes every shared title and both complete paragraphs without prototype controls', () => {
-        const { container, getByRole, getAllByText } = render(EthosCanvas);
+        const { container, getByRole, getAllByText } = render(EthosBoard);
         expect(container.querySelectorAll('article')).toHaveLength(3);
         for (const item of ETHOS_ITEMS) {
             expect(getByRole('link', { name: item.title }).getAttribute('href')).toBe(`/ethos?highlight=${item.id}`);
@@ -79,13 +79,13 @@ describe('canvas ethos content', () => {
             expect(container.querySelector(`#${ethosAnchorId(item.id)}`)?.getAttribute('tabindex')).toBe('-1');
         }
         expect(getAllByText('In practice')).toHaveLength(3);
-        expect(container.textContent).not.toMatch(/Walking the walk|03 principles|Canvas study|Design notes|Loose sheets/);
+        expect(container.textContent).not.toMatch(/Walking the walk|03 principles|Design notes|Loose sheets/);
         expect(container.querySelector('button, details, [draggable="true"]')).toBeNull();
     });
 
     it.each(ETHOS_ITEMS)('selects only $id on direct arrival without stealing focus', async item => {
         setPageUrl('/ethos', `?highlight=${item.id}`);
-        const { container } = render(EthosCanvas);
+        const { container } = render(EthosBoard);
         triggerAfterNavigate(buildAfterNavigate({ type: 'enter' }));
         await finishReveal();
         expect(selected(container)).toEqual([ethosAnchorId(item.id)]);
@@ -95,7 +95,7 @@ describe('canvas ethos content', () => {
     });
 
     it.each([null, 'unknown'])('keeps sheets neutral and does not reveal target %s', async target => {
-        const { container } = render(EthosCanvas);
+        const { container } = render(EthosBoard);
         await navigate(target);
         expect(selected(container)).toEqual([]);
         expect(scrollIntoView).not.toHaveBeenCalled();
@@ -103,7 +103,7 @@ describe('canvas ethos content', () => {
     });
 
     it('restores selection through query changes, history and clearing', async () => {
-        const { container } = render(EthosCanvas);
+        const { container } = render(EthosBoard);
         await navigate('global-perspective');
         await navigate('continuous-learning');
         expect(selected(container)).toEqual(['ethos-continuous-learning']);
@@ -116,10 +116,10 @@ describe('canvas ethos content', () => {
     });
 });
 
-describe('canvas ethos feedback', () => {
+describe('ethos board feedback', () => {
     it('waits for navigation and the DOM before revealing, without a second mount reveal', async () => {
         setPageUrl('/ethos', '?highlight=global-perspective');
-        render(EthosCanvas);
+        render(EthosBoard);
         await finishReveal();
         expect(scrollIntoView).not.toHaveBeenCalled();
         triggerAfterNavigate(buildAfterNavigate({ type: 'enter' }));
@@ -129,7 +129,7 @@ describe('canvas ethos feedback', () => {
     });
 
     it('replays same-title selection once through the normal navigation lifecycle', async () => {
-        const { getByRole } = render(EthosCanvas);
+        const { getByRole } = render(EthosBoard);
         await navigate('global-perspective');
         await fireEvent.click(getByRole('link', { name: 'Global Perspective' }), { detail: 1 });
         expect(animate).toHaveBeenCalledTimes(1);
@@ -144,14 +144,14 @@ describe('canvas ethos feedback', () => {
         anchor.addEventListener('click', captureEthosNavigation);
         anchor.dispatchEvent(new MouseEvent('click', { detail: 0 }));
         setPageUrl('/ethos', '?highlight=continuous-learning');
-        render(EthosCanvas);
+        render(EthosBoard);
         triggerAfterNavigate(buildAfterNavigate({ type: 'link' }));
         await finishReveal();
         expect(document.activeElement?.id).toBe('ethos-continuous-learning');
     });
 
     it('discards pending focus intent on a direct load', async () => {
-        const { getByRole } = render(EthosCanvas);
+        const { getByRole } = render(EthosBoard);
         await fireEvent.click(getByRole('link', { name: 'Continuous Learning' }), { detail: 0 });
         await navigate('continuous-learning', 'enter');
         expect(document.activeElement?.tagName).toBe('BODY');
@@ -160,7 +160,7 @@ describe('canvas ethos feedback', () => {
     });
 
     it('focuses keyboard title navigation but not pointer title navigation', async () => {
-        const { getByRole } = render(EthosCanvas);
+        const { getByRole } = render(EthosBoard);
         await fireEvent.click(getByRole('link', { name: 'Continuous Learning' }), { detail: 0 });
         await navigate('continuous-learning');
         expect(document.activeElement?.id).toBe('ethos-continuous-learning');
@@ -172,7 +172,7 @@ describe('canvas ethos feedback', () => {
     });
 
     it('keeps native modifier clicks unhandled and does not queue destination focus', async () => {
-        const { getByRole } = render(EthosCanvas);
+        const { getByRole } = render(EthosBoard);
         const event = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true, detail: 0 });
         getByRole('link', { name: 'Continuous Learning' }).dispatchEvent(event);
         expect(event.defaultPrevented).toBe(false);
@@ -182,14 +182,14 @@ describe('canvas ethos feedback', () => {
 
     it.each([[390, 'center'], [1512, 'nearest']])('uses appropriate reveal alignment at %spx', async (width, block) => {
         vi.stubGlobal('innerWidth', width);
-        render(EthosCanvas);
+        render(EthosBoard);
         await navigate('impactful-purpose');
         expect(scrollIntoView).toHaveBeenCalledWith({ block, inline: 'nearest', behavior: 'smooth' });
     });
 
     it('suppresses motion initially and follows live preference changes', async () => {
         reducedMotion = true;
-        const { container } = render(EthosCanvas);
+        const { container } = render(EthosBoard);
         await navigate('continuous-learning');
         expect(animate).not.toHaveBeenCalled();
         expect(scrollIntoView).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'auto' }));
@@ -208,7 +208,7 @@ describe('canvas ethos feedback', () => {
     });
 
     it('cancels an obsolete reveal and only animates the latest target', async () => {
-        render(EthosCanvas);
+        render(EthosBoard);
         setPageUrl('/ethos', '?highlight=continuous-learning');
         await tick();
         triggerAfterNavigate();
@@ -220,7 +220,7 @@ describe('canvas ethos feedback', () => {
 
     it('does not schedule work when destroyed before tick completes', async () => {
         setPageUrl('/ethos', '?highlight=global-perspective');
-        const { unmount } = render(EthosCanvas);
+        const { unmount } = render(EthosBoard);
         triggerAfterNavigate(buildAfterNavigate({ type: 'enter' }));
         unmount();
         await finishReveal();
@@ -230,7 +230,7 @@ describe('canvas ethos feedback', () => {
     });
 
     it('cancels pending reveal, running animation and preference subscription on teardown', async () => {
-        const { unmount } = render(EthosCanvas);
+        const { unmount } = render(EthosBoard);
         await navigate('global-perspective');
         setPageUrl('/ethos', '?highlight=impactful-purpose');
         await tick();

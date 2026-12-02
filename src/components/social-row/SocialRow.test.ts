@@ -3,7 +3,7 @@ import { render } from '@testing-library/svelte';
 import { SocialRow } from '.';
 import { SOCIAL_LINKS } from '$lib/bio';
 import { THEME_COLORS } from '$lib/theme';
-import { canvasTreatmentFor } from '$lib/styles/__tests__/stylesheet';
+import { treatmentFor } from '$lib/styles/__tests__/stylesheet';
 
 function links(container: HTMLElement): HTMLAnchorElement[] {
   return Array.from(container.querySelectorAll('a'));
@@ -13,8 +13,8 @@ describe('SocialRow', () => {
   it('keeps the wide one-pixel focus treatment without changing hover opacity', () => {
     const { container } = render(SocialRow);
     for (const link of links(container)) {
-      expect(canvasTreatmentFor(link, ':focus-visible')).toMatchObject({
-        'outline-width': '1px', 'outline-offset': '4px', 'outline-color': THEME_COLORS.canvas.ink,
+      expect(treatmentFor(link, ':focus-visible')).toMatchObject({
+        'outline-width': '1px', 'outline-offset': '4px', 'outline-color': THEME_COLORS.ink,
       });
       expect(link.className).toContain('hover:opacity-[0.55]');
     }

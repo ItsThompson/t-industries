@@ -5,7 +5,7 @@ import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { fileURLToPath } from 'node:url';
 import { ETHOS_ITEMS, ethosAnchorId } from '$lib/ethos';
 
-describe('canvas ethos server rendering', () => {
+describe('ethos board server rendering', () => {
     it('renders all shared content without a browser, selected state or browser-side effects', async () => {
         expect(typeof window).toBe('undefined');
         const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -25,7 +25,7 @@ describe('canvas ethos server rendering', () => {
             optimizeDeps: { noDiscovery: true, include: [] }
         });
         try {
-            const module = await server.ssrLoadModule('/src/components/ethos-canvas/EthosCanvas.svelte');
+            const module = await server.ssrLoadModule('/src/components/ethos-board/EthosBoard.svelte');
             const { html } = module.default.render();
             for (const item of ETHOS_ITEMS) {
                 expect(html).toContain(ethosAnchorId(item.id));

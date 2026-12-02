@@ -16,11 +16,11 @@ useMode(modeLrgb);
 
 const toRgb = converter("rgb");
 
-export const CANVAS_BAND_ALPHA = 0.4;
+export const HIGHLIGHT_BAND_ALPHA = 0.4;
 
-export const CANVAS_BAND_ALPHA_HOVER = 0.54;
+export const HIGHLIGHT_BAND_ALPHA_HOVER = 0.54;
 
-export const CANVAS_BAND_MIN_CONTRAST = 1.5;
+export const HIGHLIGHT_BAND_MIN_CONTRAST = 1.5;
 
 const DARKEN_STEP = 0.1;
 
@@ -29,26 +29,26 @@ export function hexToRgbTriplet(hex: string): string {
   return [r, g, b].map((channel) => Math.round(channel * 255)).join(",");
 }
 
-export function canvasBandColor(accent: string): string {
+export function highlightBandColor(accent: string): string {
   requireColor(accent);
 
-  const background = THEME_COLORS.canvas.base;
-  if (wcagContrast(accent, background) >= CANVAS_BAND_MIN_CONTRAST) return accent;
+  const background = THEME_COLORS.paper;
+  if (wcagContrast(accent, background) >= HIGHLIGHT_BAND_MIN_CONTRAST) return accent;
 
   for (let amount = DARKEN_STEP; amount < 1; amount += DARKEN_STEP) {
-    const darkened = mix(accent, THEME_COLORS.canvas.ink, amount);
-    if (wcagContrast(darkened, background) >= CANVAS_BAND_MIN_CONTRAST)
+    const darkened = mix(accent, THEME_COLORS.ink, amount);
+    if (wcagContrast(darkened, background) >= HIGHLIGHT_BAND_MIN_CONTRAST)
       return darkened;
   }
 
-  return THEME_COLORS.canvas.ink;
+  return THEME_COLORS.ink;
 }
 
-export function canvasBandStyle(accent: string): string {
+export function highlightBandStyle(accent: string): string {
   return [
-    `--band:${hexToRgbTriplet(canvasBandColor(accent))}`,
-    `--band-alpha:${CANVAS_BAND_ALPHA}`,
-    `--band-alpha-hover:${CANVAS_BAND_ALPHA_HOVER}`,
+    `--band:${hexToRgbTriplet(highlightBandColor(accent))}`,
+    `--band-alpha:${HIGHLIGHT_BAND_ALPHA}`,
+    `--band-alpha-hover:${HIGHLIGHT_BAND_ALPHA_HOVER}`,
   ].join(";");
 }
 

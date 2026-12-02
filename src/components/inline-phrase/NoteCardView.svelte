@@ -18,13 +18,13 @@
     bind:this={root}
     {id}
     role="tooltip"
-    class="fixed z-50 block w-64 max-w-[calc(100vw-1rem)] text-left pointer-events-none canvas-note-surface border p-3 font-outfit"
+    class="fixed z-50 block w-64 max-w-[calc(100vw-1rem)] text-left pointer-events-none note-surface border p-3 font-outfit"
     class:visible={open}
     class:invisible={!open}
     style:left="{left}px"
     style:top="{top}px"
 >
-    <span class="block mb-1.5 canvas-note-label">{card.label}</span>
+    <span class="block mb-1.5 note-label">{card.label}</span>
     <!-- Rendered only while open so the image is never fetched on page load. -->
     {#if card.media && open}
         <img
@@ -37,6 +37,6 @@
         />
     {/if}
     {#if card.note}
-        <span class="block canvas-note-copy">{card.note}</span>
+        <span class="block note-copy">{card.note}</span>
     {/if}
 </span>

@@ -1,6 +1,6 @@
 <script lang="ts">
     import { base } from '$app/paths';
-    import { CANVAS_ETHOS_PATH } from '$lib/routes';
+    import { ETHOS_PATH } from '$lib/routes';
     import { ethosAnchorId, type EthosItem } from '$lib/ethos';
     import { highlightHref } from '$lib/deep-links';
     import { ETHOS_APPEARANCE } from './appearance';
@@ -35,7 +35,7 @@
                 <a
                     id="title-{item.id}"
                     class="select-note"
-                    href={highlightHref(CANVAS_ETHOS_PATH, item.id)}
+                    href={highlightHref(ETHOS_PATH, item.id)}
                     data-sveltekit-noscroll
                     aria-current={selected ? 'true' : undefined}
                     on:click={captureEthosNavigation}
@@ -62,7 +62,7 @@
     .principle {
         position: relative;
         padding: 30px;
-        background: var(--canvas-paper-raised);
+        background: var(--paper-raised);
         border: 1px solid #d9d2c533;
         border-radius: 2px 3px 6px 2px;
         transform: rotate(var(--angle));
@@ -83,7 +83,7 @@
     .principle[data-selected='true'] { background-color: var(--selected-paper); }
     .principle:focus { outline: none; }
     .principle:focus-visible, .select-note:focus-visible {
-        outline: 2px solid var(--canvas-text);
+        outline: 2px solid var(--ink);
         outline-offset: 5px;
     }
     .principle:has(.select-note:hover), .principle:focus-within {

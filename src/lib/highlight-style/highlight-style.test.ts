@@ -3,17 +3,17 @@ import { wcagContrast } from 'culori/fn';
 import grain from '/static/grain.svg?raw';
 import {
 	hexToRgbTriplet,
-	CANVAS_BAND_ALPHA,
-	CANVAS_BAND_ALPHA_HOVER,
-	CANVAS_BAND_MIN_CONTRAST,
-	canvasBandColor,
-	canvasBandStyle
+	HIGHLIGHT_BAND_ALPHA,
+	HIGHLIGHT_BAND_ALPHA_HOVER,
+	HIGHLIGHT_BAND_MIN_CONTRAST,
+	highlightBandColor,
+	highlightBandStyle
 } from '.';
 import { ACCENTS } from '../accents';
 import { THEME_COLORS } from '../theme';
 import { resolvedTreatment } from '../styles/__tests__/stylesheet';
 
-const CANVAS = THEME_COLORS.canvas.base;
+const PAPER = THEME_COLORS.paper;
 
 describe('hexToRgbTriplet', () => {
 	it('splits a hex color into the channels a custom property can hold', () => {
@@ -39,75 +39,75 @@ describe('hexToRgbTriplet', () => {
 	});
 });
 
-describe('canvasBandColor', () => {
-	it('keeps an accent that already stands off the canvas', () => {
-		expect(canvasBandColor(ACCENTS.amazon)).toBe(ACCENTS.amazon);
-		expect(canvasBandColor(ACCENTS.msd)).toBe(ACCENTS.msd);
-		expect(canvasBandColor(ACCENTS.primary)).toBe(ACCENTS.primary);
+describe('highlightBandColor', () => {
+	it('keeps an accent that already stands off the paper', () => {
+		expect(highlightBandColor(ACCENTS.amazon)).toBe(ACCENTS.amazon);
+		expect(highlightBandColor(ACCENTS.msd)).toBe(ACCENTS.msd);
+		expect(highlightBandColor(ACCENTS.primary)).toBe(ACCENTS.primary);
 	});
 
-	it('darkens the accent that would vanish into the canvas', () => {
-		expect(canvasBandColor(ACCENTS.secondary100)).not.toBe(ACCENTS.secondary100);
+	it('darkens the accent that would vanish into the paper', () => {
+		expect(highlightBandColor(ACCENTS.pale)).not.toBe(ACCENTS.pale);
 	});
 
 	it('carries every band past the visibility floor', () => {
 		Object.values(ACCENTS).forEach((accent) => {
-			expect(wcagContrast(canvasBandColor(accent), CANVAS)).toBeGreaterThanOrEqual(
-				CANVAS_BAND_MIN_CONTRAST
+			expect(wcagContrast(highlightBandColor(accent), PAPER)).toBeGreaterThanOrEqual(
+				HIGHLIGHT_BAND_MIN_CONTRAST
 			);
 		});
 	});
 
 	it('moves the accent toward ink, keeping the hue it started with', () => {
-		const darkened = canvasBandColor(ACCENTS.secondary100);
+		const darkened = highlightBandColor(ACCENTS.pale);
 
-		expect(wcagContrast(darkened, CANVAS)).toBeGreaterThan(
-			wcagContrast(ACCENTS.secondary100, CANVAS)
+		expect(wcagContrast(darkened, PAPER)).toBeGreaterThan(
+			wcagContrast(ACCENTS.pale, PAPER)
 		);
 	});
 
 	it('rejects a value that is not a color', () => {
-		expect(() => canvasBandColor('chartreuse-ish')).toThrow();
+		expect(() => highlightBandColor('chartreuse-ish')).toThrow();
 	});
 });
 
-describe('canvasBandStyle', () => {
+describe('highlightBandStyle', () => {
 	it('carries the band color and both opacities', () => {
-		const style = canvasBandStyle(ACCENTS.amazon);
+		const style = highlightBandStyle(ACCENTS.amazon);
 
 		expect(style).toContain('--band:255,153,0');
-		expect(style).toContain(`--band-alpha:${CANVAS_BAND_ALPHA}`);
-		expect(style).toContain(`--band-alpha-hover:${CANVAS_BAND_ALPHA_HOVER}`);
+		expect(style).toContain(`--band-alpha:${HIGHLIGHT_BAND_ALPHA}`);
+		expect(style).toContain(`--band-alpha-hover:${HIGHLIGHT_BAND_ALPHA_HOVER}`);
 	});
 
 	it('passes the darkened color, not the raw accent, to the band', () => {
-		expect(canvasBandStyle(ACCENTS.secondary100)).not.toContain(
-			hexToRgbTriplet(ACCENTS.secondary100)
+		expect(highlightBandStyle(ACCENTS.pale)).not.toContain(
+			hexToRgbTriplet(ACCENTS.pale)
 		);
 	});
 
-	it('does not paint text with the raw accent, which fails on canvas', () => {
-		expect(canvasBandStyle('#FF9900')).not.toContain('--band-ink');
+	it('does not paint text with the raw accent, which fails on paper', () => {
+		expect(highlightBandStyle('#FF9900')).not.toContain('--band-ink');
 	});
 });
 
-describe('canvas band tokens', () => {
+describe('highlight band tokens', () => {
 	it('raises the opacity on hover, so the band reacts without a color change', () => {
-		expect(CANVAS_BAND_ALPHA_HOVER).toBeGreaterThan(CANVAS_BAND_ALPHA);
+		expect(HIGHLIGHT_BAND_ALPHA_HOVER).toBeGreaterThan(HIGHLIGHT_BAND_ALPHA);
 	});
 
-	it('keeps the band translucent enough for ink to stay legible on canvas', () => {
-		expect(CANVAS_BAND_ALPHA).toBeLessThan(0.5);
+	it('keeps the band translucent enough for ink to stay legible on paper', () => {
+		expect(HIGHLIGHT_BAND_ALPHA).toBeLessThan(0.5);
 	});
 
 	it('clones the decoration across a wrapped line, so both lines carry a band', () => {
-		expect(resolvedTreatment('.canvas-band')).toMatchObject({
+		expect(resolvedTreatment('.highlight-band')).toMatchObject({
 			'box-decoration-break': 'clone', '-webkit-box-decoration-break': 'clone'
 		});
 	});
 
 	it('reads its color from the band custom property rather than a fixed color', () => {
-		expect(resolvedTreatment('.canvas-band')['background-color']).toBe('rgba(var(--band), var(--band-alpha))');
+		expect(resolvedTreatment('.highlight-band')['background-color']).toBe('rgba(var(--band), var(--band-alpha))');
 	});
 });
 

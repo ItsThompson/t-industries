@@ -8,16 +8,16 @@
     import { WorkArrow } from '../components/work-arrow';
     import { WorkEntry } from '../components/work-entry';
     import { CurrentInterests } from '../components/current-interests';
-    import { captureEthosNavigation } from '../components/ethos-canvas';
+    import { captureEthosNavigation } from '../components/ethos-board';
     import type { BioWorkId } from '../components/bio';
     import { ACCENTS } from '$lib/accents';
     import { highlightHref } from '$lib/deep-links';
     import { ETHOS_ITEMS } from '$lib/ethos';
     import { experienceAnchorId, highlights } from '$lib/experiences';
     import { projectPageUrl } from '$lib/github';
-    import { canvasBandStyle } from '$lib/canvas-style';
+    import { highlightBandStyle } from '$lib/highlight-style';
     import { proseSeparatorAfter } from '$lib/prose';
-    import { CANVAS_EXPERIENCE_PATH, CANVAS_ETHOS_PATH } from '$lib/routes';
+    import { EXPERIENCE_PATH, ETHOS_PATH } from '$lib/routes';
     import type { PageData } from './$types';
 
     export let data: PageData;
@@ -67,32 +67,32 @@
     profilePage
 />
 
-<div data-decoration-page class="relative isolate min-h-dvh font-outfit text-canvas-ink">
-    <div class="canvas-content mx-auto max-w-3xl px-6">
+<div data-decoration-page class="relative isolate min-h-dvh font-outfit text-ink">
+    <div class="home-content mx-auto max-w-3xl px-6">
         <OpeningComposition>
             <h1 class="intro-heading text-4xl font-medium leading-tight tracking-[-0.012em]">
-                <span class="block font-normal text-canvas-muted">Hi, my name is</span>
+                <span class="block font-normal text-muted">Hi, my name is</span>
                 Thompson Tong
             </h1>
         </OpeningComposition>
 
-        <div class="canvas-text space-y-4">
+        <div class="home-text space-y-4">
             <BioDescription
-                class="canvas-prose"
+                class="body-copy"
                 onWorkJump={handleWorkJump}
             />
             <CurrentInterests />
             {#if data.projects.length > 0}
-                <p class="canvas-prose">
+                <p class="body-copy">
                     I built
                     {#each data.projects as project, index}<a
                             href={projectPageUrl(project)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="canvas-project-link"
+                            class="project-link"
                             >{project.name}<span
                                 aria-hidden="true"
-                                class="ml-[0.12em] text-[0.75em] text-canvas-muted">&#8599;</span
+                                class="ml-[0.12em] text-[0.75em] text-muted">&#8599;</span
                             ></a
                         >{proseSeparatorAfter(index, data.projects.length)}{/each}.
                 </p>
@@ -103,7 +103,7 @@
 
         <section>
             <h2
-                class="mb-4 mt-12 canvas-label"
+                class="mb-4 mt-12 section-label"
             >
                 Work
             </h2>
@@ -111,42 +111,42 @@
                 <WorkEntry {experience} marked={markedId === experience.id} />
             {/each}
             <a
-                href={`${base}${CANVAS_EXPERIENCE_PATH}`}
-                class="mt-2 inline-block canvas-text-link"
+                href={`${base}${EXPERIENCE_PATH}`}
+                class="mt-2 inline-block text-link"
                 >View all experience</a
             >
         </section>
 
         <section>
             <h2
-                class="mb-4 mt-12 canvas-label"
+                class="mb-4 mt-12 section-label"
             >
                 Ethos
             </h2>
-            <p class="canvas-prose">
+            <p class="body-copy">
                 My objective function optimizes for
                 {#each ETHOS_ITEMS as item, index}<a
-                        href={highlightHref(CANVAS_ETHOS_PATH, item.id)}
+                        href={highlightHref(ETHOS_PATH, item.id)}
                         on:click={captureEthosNavigation}
-                        class="canvas-band"
-                        style={canvasBandStyle(ACCENTS.primary)}>{item.title.toLowerCase()}</a
+                        class="highlight-band"
+                        style={highlightBandStyle(ACCENTS.primary)}>{item.title.toLowerCase()}</a
                     >{proseSeparatorAfter(index, ETHOS_ITEMS.length)}{/each}.
             </p>
         </section>
 
-        <div class="canvas-text"><SocialRow /></div>
+        <div class="home-text"><SocialRow /></div>
     </div>
 
     <WorkArrow bind:this={workArrow} />
 </div>
 
 <style>
-    .canvas-content {
+    .home-content {
         padding-top: 52px;
         padding-bottom: 94px;
     }
 
-    section, .canvas-text {
+    section, .home-text {
         position: relative;
         z-index: 2;
     }
@@ -159,12 +159,12 @@
     }
 
     @media (max-width: 720px) {
-        .canvas-content { padding: 30px 26px 60px; }
+        .home-content { padding: 30px 26px 60px; }
         .intro-heading { max-width: 320px; font-size: 33px; }
     }
 
     @media (max-width: 390px) {
-        .canvas-content { padding-inline: 20px; }
+        .home-content { padding-inline: 20px; }
         .intro-heading { font-size: 28px; }
     }
 </style>

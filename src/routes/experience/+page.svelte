@@ -2,7 +2,7 @@
     import { tick } from 'svelte';
     import { afterNavigate } from '$app/navigation';
     import { base } from '$app/paths';
-    import { CANVAS_PATH } from '$lib/routes';
+    import { HOME_PATH } from '$lib/routes';
     import { Seo } from '../../components/seo';
     import { ExperienceTimeline } from '../../components/experience-timeline';
 
@@ -24,10 +24,10 @@
     description="Explore Thompson Tong's work in engineering, AI, research, and programming education through an illustrated timeline with complete role descriptions."
 />
 
-<main class="experience-page relative font-outfit text-canvas-ink">
+<main class="experience-page relative font-outfit text-ink">
     <header>
         <div>
-            <a href={`${base}${CANVAS_PATH}`} class="back text-canvas-muted canvas-focus-strong">← Back to home</a>
+            <a href={`${base}${HOME_PATH}`} class="back text-muted focus-ring-strong">← Back to home</a>
             <h1>Experience</h1>
         </div>
     </header>

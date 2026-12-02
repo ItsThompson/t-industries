@@ -4,7 +4,7 @@ import NoteCardView from '../NoteCardView.svelte';
 import type { NoteScreenshot } from '..';
 import type { ComponentProps } from 'svelte';
 import type { NoteCard } from '..';
-import { canvasTreatmentFor } from '$lib/styles/__tests__/stylesheet';
+import { treatmentFor } from '$lib/styles/__tests__/stylesheet';
 import { THEME_COLORS } from '$lib/theme';
 
 const MEDIA: NoteScreenshot = {
@@ -126,7 +126,7 @@ describe('NoteCardView', () => {
             const element = card(renderCard().container);
             const style = element.getAttribute('style') ?? '';
 
-            expect(canvasTreatmentFor(element)['background-color']).toBe(THEME_COLORS.canvas.raised);
+            expect(treatmentFor(element)['background-color']).toBe(THEME_COLORS['paper-raised']);
             expect(element.className).not.toContain('bg-black');
             expect(style).not.toContain('border-color');
             expect(style).not.toContain('undefined');
@@ -135,11 +135,11 @@ describe('NoteCardView', () => {
         it('labels and describes the card in ink without inline color styles', () => {
             const element = card(renderCard().container);
             const label = element.firstElementChild;
-            const note = element.querySelector('.canvas-note-copy');
+            const note = element.querySelector('.note-copy');
 
             if (!label || !note) throw new Error('No label or note rendered');
-            expect(canvasTreatmentFor(label).color).toBe(THEME_COLORS.canvas.ink);
-            expect(canvasTreatmentFor(note).color).toBe(THEME_COLORS.canvas.ink);
+            expect(treatmentFor(label).color).toBe(THEME_COLORS.ink);
+            expect(treatmentFor(note).color).toBe(THEME_COLORS.ink);
             expect(label.getAttribute('style')).toBeNull();
         });
 
@@ -149,7 +149,7 @@ describe('NoteCardView', () => {
             for (const className of ['fixed', 'z-50', 'block', 'w-64', 'max-w-[calc(100vw-1rem)]', 'text-left', 'pointer-events-none', 'border', 'p-3', 'font-outfit']) {
                 expect(element.classList.contains(className)).toBe(true);
             }
-            expect(element.firstElementChild?.classList.contains('canvas-note-label')).toBe(true);
+            expect(element.firstElementChild?.classList.contains('note-label')).toBe(true);
         });
     });
 

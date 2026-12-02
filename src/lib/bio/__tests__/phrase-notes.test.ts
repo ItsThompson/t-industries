@@ -19,7 +19,7 @@ describe('shared bio notes', () => {
         expect(PLACES_NOTE.label).toBe(`Places / ${CITY_COUNT} Cities`);
     });
 
-    it('keeps the lazy screenshot descriptor available to lasting prose', () => {
+    it('keeps the lazy screenshot descriptor available to biography phrases', () => {
         expect(OLD_SITE_NOTE.screenshot.staticAssetPathWithDeployBase).toBe('/old-site.png');
         expect(OLD_SITE_NOTE.screenshot.alt).toContain('first site');
         expect(OLD_SITE_NOTE.screenshot.intrinsicPixelWidth).toBe(2048);

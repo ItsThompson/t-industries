@@ -4,13 +4,9 @@
  */
 export const THEME_COLORS = {
   primary: "#FF6363",
-  secondary: {
-    100: "#E2E2D5",
-  },
-  canvas: {
-    base: "#F4EFE2",
-    raised: "#FFFEF4",
-    ink: "#1C1917",
-    muted: "#726C66",
-  },
+  "pale-accent": "#E2E2D5",
+  paper: "#F4EFE2",
+  "paper-raised": "#FFFEF4",
+  ink: "#1C1917",
+  muted: "#726C66",
 } as const;

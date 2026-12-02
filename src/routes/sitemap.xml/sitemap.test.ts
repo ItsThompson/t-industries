@@ -24,11 +24,11 @@ describe('sitemap.xml', () => {
 		expect(locations).toEqual(['/', '/ethos', '/experience', '/places'].map(canonicalUrl));
 		expect(new Set(locations).size).toBe(locations.length);
 	});
-	it('includes the canvas ethos page once', async () => {
+	it('includes the ethos page once', async () => {
 		const locations = parseLocations(await fetchSitemap());
 		expect(locations.filter((location) => location === canonicalUrl('/ethos'))).toHaveLength(1);
 	});
-	it('includes the canvas places page once', async () => {
+	it('includes the places page once', async () => {
 		const locations = parseLocations(await fetchSitemap());
 		expect(locations.filter((location) => location === canonicalUrl('/places'))).toHaveLength(1);
 	});

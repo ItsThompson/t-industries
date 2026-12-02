@@ -16,8 +16,8 @@
 
 <div bind:this={scroller} class="timeline-pane" role="region" aria-label="Experience timeline"
     tabindex="0"
-    style:--timeline-paper={THEME_COLORS.canvas.base} style:--timeline-ink={THEME_COLORS.canvas.ink}
-    style:--timeline-muted={THEME_COLORS.canvas.muted} style:--timeline-raised={THEME_COLORS.canvas.raised}>
+    style:--timeline-paper={THEME_COLORS.paper} style:--timeline-ink={THEME_COLORS.ink}
+    style:--timeline-muted={THEME_COLORS.muted} style:--timeline-raised={THEME_COLORS['paper-raised']}>
     <ol class="timeline">
         {#key generation}
             {#each roles as experience, index (experience.id)}

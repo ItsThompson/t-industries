@@ -10,9 +10,9 @@ import {
     endTangent,
     pathData,
     pickFamily,
-} from '$lib/canvas-arrow';
+} from '$lib/arrow-geometry';
 import { prefersReducedMotion } from '$lib/motion-preference';
-import { canvasBandColor } from '$lib/canvas-style';
+import { highlightBandColor } from '$lib/highlight-style';
 import { WIDE_VIEWPORT_MIN_WIDTH_PX } from '$lib/viewport';
 
 import { layerFrame, exitPointFor, entryTipFor } from './measurement';
@@ -46,7 +46,7 @@ export function createWorkArrow({ svgElement, groupElement, strokeElement, headE
 
         clearArrow();
 
-        const colour = canvasBandColor(request.accent);
+        const colour = highlightBandColor(request.accent);
         const flightMs = Math.min(
             FLIGHT_MAX_MS,
             Math.max(FLIGHT_MIN_MS, FLIGHT_BASE_MS * (built.length / FLIGHT_REFERENCE_LENGTH_PX)),

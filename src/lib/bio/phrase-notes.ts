@@ -21,7 +21,7 @@ export const BIO_NOTES = {
 export const OLD_SITE_NOTE = {
   target: 'old-site',
   label: 'Old Site / First Website',
-  accent: ACCENTS.secondary100,
+  accent: ACCENTS.pale,
   screenshot: {
     staticAssetPathWithDeployBase: `${base}/old-site.png`,
     alt: 'Home page of the first site: a sunset gradient fills the screen, a four item nav bar sits above the name Thompson T. in large serif capitals.',

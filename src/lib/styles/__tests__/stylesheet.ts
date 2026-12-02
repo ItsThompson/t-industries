@@ -3,13 +3,19 @@ import tailwindcss from 'tailwindcss';
 import config from '../../../../tailwind.config.js';
 import tokens from '../tokens.css?raw';
 import global from '../global.css?raw';
-import canvas from '../canvas.css?raw';
+import site from '../site.css?raw';
 
 const result = await postcss([tailwindcss(config)]).process(
-    [tokens, global, canvas].join('\n'),
+    [tokens, global, site].join('\n'),
     { from: undefined },
 );
 const stylesheet = postcss.parse(result.css);
+const treatmentClasses = new Set<string>();
+postcss.parse(site).walkRules(rule => {
+    for (const selector of rule.selectors) {
+        for (const match of selector.matchAll(/\.([\w-]+)/g)) treatmentClasses.add(match[1]);
+    }
+});
 
 export function declarationsFor(selector: string): Record<string, string> {
     const declarations: Record<string, string> = {};
@@ -22,9 +28,9 @@ export function declarationsFor(selector: string): Record<string, string> {
     return declarations;
 }
 
-export function canvasTreatmentFor(element: Element | string, pseudo = ''): Record<string, string> {
+export function treatmentFor(element: Element | string, pseudo = ''): Record<string, string> {
     const classes = typeof element === 'string' ? element.split(/\s+/) : Array.from(element.classList);
-    return Object.assign({}, ...classes.filter((name) => name.startsWith('canvas-')).map(
+    return Object.assign({}, ...classes.filter((name) => treatmentClasses.has(name)).map(
         (name) => resolvedTreatment(`.${name}${pseudo}`),
     ));
 }
