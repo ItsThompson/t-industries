@@ -40,7 +40,7 @@ const ROUTES: RouteCase[] = [
     component: EthosPage,
     props: {},
     path: "/ethos",
-    expectedHeading: "Ethos.",
+    expectedHeading: "Ethos",
   },
 ];
 
@@ -66,10 +66,12 @@ function renderRoute(route: RouteCase): ReturnType<typeof render> {
 
 describe("route pages", () => {
   it("registers exactly the four public pages without duplicates", () => {
-    const registeredPaths = Object.keys(PAGE_SOURCES).map(routePathFromFile).sort();
+    const registeredPaths = Object.keys(PAGE_SOURCES)
+      .map(routePathFromFile)
+      .sort();
     expect(registeredPaths).toEqual(["/", "/ethos", "/experience", "/places"]);
     expect(new Set(registeredPaths).size).toBe(registeredPaths.length);
-    expect(ROUTES.map(route => route.path).sort()).toEqual(registeredPaths);
+    expect(ROUTES.map((route) => route.path).sort()).toEqual(registeredPaths);
   });
 
   beforeEach(() => {
@@ -128,13 +130,20 @@ describe("route pages", () => {
     });
   });
 
-  it.each(ROUTES.filter(route => route.path !== "/"))("provides a native home link on $path", route => {
-    const view = renderRoute(route);
-    expect(within(view.container).getByRole("link", { name: "← Back to home" }).getAttribute("href")).toBe("/");
-  });
+  it.each(ROUTES.filter((route) => route.path !== "/"))(
+    "provides a native home link on $path",
+    (route) => {
+      const view = renderRoute(route);
+      expect(
+        within(view.container)
+          .getByRole("link", { name: "← Back to home" })
+          .getAttribute("href"),
+      ).toBe("/");
+    },
+  );
 
   it("uses the approved page titles", () => {
-    const titles = ROUTES.map(route => {
+    const titles = ROUTES.map((route) => {
       const { unmount } = renderRoute(route);
       const title = document.title;
       unmount();

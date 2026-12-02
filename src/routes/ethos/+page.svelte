@@ -13,7 +13,7 @@
 <main class="ethos-page relative font-outfit text-ink">
     <header>
         <a href={`${base}${HOME_PATH}`} class="back text-muted focus-ring-strong">← Back to home</a>
-        <h1>Ethos.</h1>
+        <h1>Ethos</h1>
     </header>
     <EthosBoard />
 </main>
