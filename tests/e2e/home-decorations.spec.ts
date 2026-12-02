@@ -12,17 +12,20 @@ test('name toggles all ten drawings with native keyboard controls and resets on 
     const toggle = page.getByRole('button', { name: 'Thompson Tong', exact: true });
     const objects = page.locator('.decoration');
     await expect(objects).toHaveCount(0);
+    await expect(page.getByText('click me', { exact: true })).toBeVisible();
     const initialHeading = await toggle.boundingBox();
 
     await toggle.focus();
     await page.keyboard.press('Enter');
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(objects).toHaveCount(10);
+    await expect(page.getByText('click me', { exact: true })).toHaveCount(0);
     await expect.poll(() => objects.first().evaluate(image => image.getAnimations().length)).toBe(0);
     expect(await toggle.boundingBox()).toEqual(initialHeading);
     await page.keyboard.press('Space');
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await expect(objects).toHaveCount(0);
+    await expect(page.getByText('click me', { exact: true })).toHaveCount(0);
     await expect(toggle).toBeFocused();
 
     await toggle.click();
@@ -30,6 +33,7 @@ test('name toggles all ten drawings with native keyboard controls and resets on 
     await page.reload();
     await expect(objects).toHaveCount(0);
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByText('click me', { exact: true })).toBeVisible();
 });
 
 for (const group of ['opening-objects', 'margin-objects']) {

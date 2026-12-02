@@ -56,6 +56,11 @@ for (const width of [320, 390, 768, 1024, 1440]) {
         await page.evaluate(() => document.fonts.ready);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
         await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+        await expect(page.getByText('click me', { exact: true })).toBeInViewport();
+        const hintArrow = page.locator('.name-hint img');
+        await expect(hintArrow).toHaveAttribute('src', /\/name-hint-arrow\.svg$/);
+        await expect(hintArrow).toBeInViewport();
+        await expect.poll(() => hintArrow.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
         await expect(page.locator('.opening-objects .decoration')).toHaveCount(0);
         await expect(page.locator('.margin-objects')).toHaveCount(0);
         await page.getByRole('button', { name: 'Thompson Tong', exact: true }).click();

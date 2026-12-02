@@ -2,7 +2,7 @@
     import { onMount } from 'svelte';
     import { base } from '$app/paths';
     import { BioDescription } from '../components/bio';
-    import { InlinePhrase } from '../components/inline-phrase';
+    import { NameToggle } from '../components/name-toggle';
     import { Seo } from '../components/seo';
     import { OpeningComposition, MarginObjects } from '../components/decorations';
     import { SocialRow } from '../components/social-row';
@@ -74,13 +74,10 @@
         <OpeningComposition visible={showDecorations}>
             <h1 class="intro-heading text-4xl font-medium leading-tight tracking-[-0.012em]">
                 <span class="block font-normal text-muted">Hi, my name is</span>
-                <InlinePhrase action={{
-                    kind: 'toggle',
-                    target: 'home-decorations',
-                    accent: ACCENTS.primary,
-                    pressed: showDecorations,
-                    onActivate: () => { showDecorations = !showDecorations; },
-                }}>Thompson Tong</InlinePhrase>
+                <NameToggle
+                    pressed={showDecorations}
+                    onToggle={() => { showDecorations = !showDecorations; }}
+                />
             </h1>
         </OpeningComposition>
 
