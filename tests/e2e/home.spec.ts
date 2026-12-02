@@ -56,7 +56,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
         await page.evaluate(() => document.fonts.ready);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
         await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
-        await expect(page.locator('.opening-objects .decoration')).toHaveCount(5);
+        await expect(page.locator('.opening-objects .decoration')).toHaveCount(0);
         await expect(page.locator('.margin-objects')).toHaveCount(0);
         await page.getByRole('button', { name: 'Thompson Tong', exact: true }).click();
         const decorations = page.locator('.decoration');

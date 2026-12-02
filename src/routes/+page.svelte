@@ -25,7 +25,7 @@
 
     let workArrow: WorkArrow;
     let markedId: string | null = null;
-    let showMarginObjects = false;
+    let showDecorations = false;
 
     function handleWorkJump(id: BioWorkId, trigger: HTMLElement, event: MouseEvent): void {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -71,15 +71,15 @@
 
 <div data-decoration-page class="relative isolate min-h-dvh font-outfit text-ink">
     <div class="home-content mx-auto max-w-3xl px-6">
-        <OpeningComposition>
+        <OpeningComposition visible={showDecorations}>
             <h1 class="intro-heading text-4xl font-medium leading-tight tracking-[-0.012em]">
                 <span class="block font-normal text-muted">Hi, my name is</span>
                 <InlinePhrase action={{
                     kind: 'toggle',
-                    target: 'margin-objects',
+                    target: 'home-decorations',
                     accent: ACCENTS.primary,
-                    pressed: showMarginObjects,
-                    onActivate: () => { showMarginObjects = !showMarginObjects; },
+                    pressed: showDecorations,
+                    onActivate: () => { showDecorations = !showDecorations; },
                 }}>Thompson Tong</InlinePhrase>
             </h1>
         </OpeningComposition>
@@ -107,7 +107,7 @@
             {/if}
         </div>
 
-        <MarginObjects visible={showMarginObjects} />
+        <MarginObjects visible={showDecorations} />
 
         <section>
             <h2

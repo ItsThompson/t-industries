@@ -6,7 +6,7 @@ afterEach(cleanup);
 
 describe('decorative assets', () => {
   it('ships exactly the ten referenced mixed-style SVGs within a 12 KB budget', () => {
-    const opening = render(OpeningComposition);
+    const opening = render(OpeningComposition, { props: { visible: true } });
     const margins = render(MarginObjects, { props: { visible: true } });
     const images = [
       ...opening.container.querySelectorAll('img'),

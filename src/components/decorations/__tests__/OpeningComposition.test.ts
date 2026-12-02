@@ -5,8 +5,15 @@ import { OpeningComposition } from '..';
 afterEach(cleanup);
 
 describe('OpeningComposition', () => {
-  it('uses the five preferred drawings around the introduction', () => {
+  it('keeps the composition in place without drawings by default', () => {
     const { container } = render(OpeningComposition);
+    expect(container.querySelector('.intro-composition')).not.toBeNull();
+    expect(container.querySelector('.opening-objects')).toBeNull();
+    expect(container.querySelectorAll('img')).toHaveLength(0);
+  });
+
+  it('uses the five preferred drawings around the introduction when visible', () => {
+    const { container } = render(OpeningComposition, { props: { visible: true } });
     const images = Array.from(container.querySelectorAll('img'));
 
     expect(images.map((image) => image.getAttribute('src'))).toEqual([
@@ -18,8 +25,8 @@ describe('OpeningComposition', () => {
     ]);
   });
 
-  it('loads the opening without waiting for JavaScript or competing at high priority', () => {
-    const { container } = render(OpeningComposition);
+  it('loads revealed drawings eagerly without competing at high priority', () => {
+    const { container } = render(OpeningComposition, { props: { visible: true } });
 
     for (const image of container.querySelectorAll('img')) {
       expect(image.getAttribute('loading')).toBe('eager');

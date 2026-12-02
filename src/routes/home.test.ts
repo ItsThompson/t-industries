@@ -82,13 +82,14 @@ describe('home', () => {
     expect(heading.querySelector('.highlight-band')).toBe(toggle);
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
     expect(container.querySelector('.margin-objects')).toBeNull();
+    expect(container.querySelector('.opening-objects')).toBeNull();
     expect(container.querySelector('[role="tooltip"]')?.textContent).not.toContain(BIO_NAME);
   });
 
-  it('keeps the opening drawings visible and reveals five more after the bio on activation', async () => {
+  it('reveals both groups of drawings together on activation', async () => {
     const { container, getByRole } = renderPage(PROJECTS);
     const opening = container.querySelector('.intro-composition');
-    expect(container.querySelectorAll('img[src*="/decorations/"]')).toHaveLength(5);
+    expect(container.querySelectorAll('img[src*="/decorations/"]')).toHaveLength(0);
     const toggle = getByRole('button', { name: BIO_NAME });
     await fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
@@ -106,6 +107,7 @@ describe('home', () => {
 
   it('keeps the introduction and work usable when decorative images do not load', async () => {
     const { container, getByRole } = renderPage();
+    await fireEvent.click(getByRole('button', { name: BIO_NAME }));
     for (const image of container.querySelectorAll('img[src*="/decorations/"]')) {
       await fireEvent.error(image);
     }
