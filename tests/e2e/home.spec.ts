@@ -62,6 +62,32 @@ test('portrait resizes with the viewport between 120px and 200px without reloadi
     }
 });
 
+test('name hint stays clear of the biography and moves above-right on wider screens', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+
+    for (const width of [320, 390, 600, 720, 721, 768, 1024, 1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        const hint = (await page.locator('.name-hint').boundingBox())!;
+        const toggle = (await page.getByRole('button', { name: 'Thompson Tong', exact: true }).boundingBox())!;
+        const biography = (await page.locator('.home-text .body-copy').first().boundingBox())!;
+
+        expect(hint.x, `hint left edge at ${width}px`).toBeGreaterThanOrEqual(0);
+        expect(hint.x + hint.width, `hint right edge at ${width}px`).toBeLessThanOrEqual(width);
+        expect(biography.y - hint.y - hint.height, `gap before biography at ${width}px`).toBeGreaterThanOrEqual(16);
+        if (width > 720) {
+            const label = (await page.getByText('click me', { exact: true }).boundingBox())!;
+            const arrow = (await page.locator('.name-hint img').boundingBox())!;
+            expect(label.x, `label is right of name at ${width}px`).toBeGreaterThan(toggle.x + toggle.width);
+            expect(label.y + label.height, `label is above name at ${width}px`).toBeLessThan(toggle.y);
+            expect(arrow.x, `arrow reaches name horizontally at ${width}px`).toBeLessThan(toggle.x + toggle.width);
+            expect(arrow.y + arrow.height, `arrow reaches name vertically at ${width}px`).toBeGreaterThan(toggle.y);
+        } else {
+            expect(hint.y, `hint is below name at ${width}px`).toBeGreaterThan(toggle.y + toggle.height);
+        }
+    }
+});
+
 for (const width of [320, 390, 768, 1024, 1440]) {
     test(`home content and artwork fit at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });

@@ -59,4 +59,18 @@
         height: 48px;
         opacity: 0.65;
     }
+
+    @media (min-width: 721px) {
+        .name-hint {
+            top: auto;
+            right: auto;
+            bottom: calc(100% - 8px);
+            left: calc(100% - 16px);
+            align-items: flex-start;
+        }
+
+        .name-hint img {
+            transform: scaleY(-1);
+        }
+    }
 </style>
