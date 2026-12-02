@@ -24,9 +24,9 @@ describe('ethos data', () => {
 		}
 	});
 
-	it('each item has a non-empty walkingTheWalk', () => {
+	it('each item has a non-empty evidence field', () => {
 		for (const item of ETHOS_ITEMS) {
-			expect(item.walkingTheWalk.length).toBeGreaterThan(0);
+			expect(item.evidence.length).toBeGreaterThan(0);
 		}
 	});
 
@@ -36,8 +36,9 @@ describe('ethos data', () => {
 		);
 	});
 
-	it('Global Perspective walkingTheWalk mentions 8 cities and 3 continents', () => {
-		expect(ETHOS_ITEMS[0].walkingTheWalk).toContain('8 cities, 3 continents');
+	it('Global Perspective evidence mentions 8 cities and 3 continents', () => {
+		expect(ETHOS_ITEMS[0].evidence).toContain('8 cities');
+		expect(ETHOS_ITEMS[0].evidence).toContain('3 continents');
 	});
 
 	it('gives every item a unique id, so a deep link can name exactly one row', () => {

@@ -139,7 +139,7 @@
                 Ethos
             </h2>
             <p class="body-copy">
-                My objective function optimizes for
+                If I were to reduce my human experience to an optimization problem, my objective function would optimize for
                 {#each ETHOS_ITEMS as item, index}<InlinePhrase
                         action={{
                             kind: 'navigate',

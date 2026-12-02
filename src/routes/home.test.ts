@@ -51,7 +51,7 @@ describe('home', () => {
   it('uses one body treatment for the bio, projects, and ethos without changing labels', () => {
     const { container } = renderPage(PROJECTS);
     const paragraphs = Array.from(container.querySelectorAll('p')).filter((paragraph) =>
-      paragraph.textContent?.includes("I'm a") || paragraph.textContent?.includes('I built') || paragraph.textContent?.includes('My objective function'),
+      paragraph.textContent?.includes("I'm a") || paragraph.textContent?.includes('I built') || paragraph.textContent?.includes('objective function'),
     );
     expect(paragraphs).toHaveLength(3);
     for (const paragraph of paragraphs) {
@@ -336,7 +336,7 @@ describe('home', () => {
     for (const card of prose.querySelectorAll('[role="tooltip"]')) card.remove();
 
     expect(prose.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      `My objective function optimizes for ${titles[0]}, ${titles[1]}, and ${titles[2]}.`,
+      `If I were to reduce my human experience to an optimization problem, my objective function would optimize for ${titles[0]}, ${titles[1]}, and ${titles[2]}.`,
     );
   });
 

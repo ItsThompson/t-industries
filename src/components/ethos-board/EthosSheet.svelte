@@ -48,7 +48,7 @@
         </div>
         <div class="practice-section">
             <h3 class="field-label">In practice</h3>
-            <p class="practice">{item.walkingTheWalk}</p>
+            <p class="practice">{item.evidence}</p>
         </div>
     </article>
 </div>

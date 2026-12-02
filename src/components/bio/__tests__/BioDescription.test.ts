@@ -7,7 +7,7 @@ import { treatmentFor } from '$lib/styles/__tests__/stylesheet';
 
 function findLink(container: HTMLElement, text: string): HTMLAnchorElement {
   const link = Array.from(container.querySelectorAll("a")).find((candidate) =>
-    candidate.textContent?.includes(text),
+    candidate.textContent?.replace(/\s+/g, ' ').includes(text),
   );
   if (!link) throw new Error(`No link containing "${text}"`);
   return link as HTMLAnchorElement;

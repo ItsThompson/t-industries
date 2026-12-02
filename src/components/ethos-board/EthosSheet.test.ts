@@ -18,7 +18,7 @@ describe('EthosSheet', () => {
         expect(container.querySelector('img')?.getAttribute('alt')).toBe('');
         expect(container.querySelector('img')?.getAttribute('draggable')).toBe('false');
         expect(article.textContent).toContain(item.description);
-        expect(article.textContent).toContain(item.walkingTheWalk);
+        expect(article.textContent).toContain(item.evidence);
         expect(container.querySelectorAll('h2')).toHaveLength(1);
         expect(container.querySelector('h3')?.textContent).toBe('In practice');
     });
