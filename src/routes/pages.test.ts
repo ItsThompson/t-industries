@@ -4,6 +4,7 @@ import type { ComponentType } from 'svelte';
 import CanvasPage from './(canvas)/+page.svelte';
 import CanvasExperiencePage from './(canvas)/experience/+page.svelte';
 import CanvasPlacesPage from './(canvas)/places/+page.svelte';
+import CanvasEthosPage from './(canvas)/ethos/+page.svelte';
 import { installMapMeasurements } from '../components/places-map/__mocks__/browser';
 import TerminalPage from './(terminal)/terminal/+page.svelte';
 import ExperiencePage from './(terminal)/terminal/experience/+page.svelte';
@@ -38,6 +39,12 @@ const ROUTES: RouteCase[] = [
 		props: {},
 		path: '/(canvas)/places',
 		expectedHeading: 'places lived.'
+	},
+	{
+		component: CanvasEthosPage,
+		props: {},
+		path: '/(canvas)/ethos',
+		expectedHeading: 'Ethos.'
 	},
 	{
 		component: TerminalPage,

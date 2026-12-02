@@ -19,6 +19,10 @@ async function fetchSitemap(): Promise<string> {
 }
 
 describe('sitemap.xml', () => {
+	it('includes the canvas ethos page once', async () => {
+		const locations = parseLocations(await fetchSitemap());
+		expect(locations.filter((location) => location === canonicalUrl('/ethos'))).toHaveLength(1);
+	});
 	it('includes the canvas places page once', async () => {
 		const locations = parseLocations(await fetchSitemap());
 		expect(locations.filter((location) => location === canonicalUrl('/places'))).toHaveLength(1);
