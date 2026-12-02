@@ -23,7 +23,7 @@
     <header class="page-header">
         <a class="back-link" href="{base}{CANVAS_PATH}">← The canvas</a>
         <div class="page-title-row">
-            <h1>places lived.</h1>
+            <h1>Places I’ve Called Home</h1>
             <div class="place-count">
                 <span><strong>{CITY_COUNT}</strong> cities</span>
                 <span><strong>{continentCount()}</strong> continents</span>

@@ -190,7 +190,7 @@ describe('canvas', () => {
       link.getAttribute('href')?.startsWith('/terminal'),
     );
 
-    expect(leaving).toHaveLength(4);
+    expect(leaving).toHaveLength(1);
     leaving.forEach((link) => expect(link.getAttribute('href')).toContain('from=canvas'));
   });
 
@@ -210,7 +210,7 @@ describe('canvas', () => {
     ETHOS_ITEMS.forEach((item) => {
       expect(
         links.some(
-          (link) => link.getAttribute('href') === `/terminal/ethos?highlight=${item.id}&from=canvas`,
+          (link) => link.getAttribute('href') === `/ethos?highlight=${item.id}`,
         ),
       ).toBe(true);
     });

@@ -9,6 +9,7 @@
     import { WorkArrow } from '../../components/work-arrow';
     import { WorkEntry } from '../../components/work-entry';
     import { CurrentInterests } from '../../components/current-interests';
+    import { captureEthosNavigation } from '../../components/ethos-canvas';
     import type { BioWorkId } from '../../components/bio';
     import { ACCENTS } from '$lib/accents';
     import { highlightHref } from '$lib/deep-links';
@@ -17,7 +18,7 @@
     import { projectPageUrl } from '$lib/github';
     import { canvasBandStyle } from '$lib/canvas-style';
     import { proseSeparatorAfter } from '$lib/prose';
-    import { CANVAS_EXPERIENCE_PATH, terminalPath, TERMINAL_PATH } from '$lib/routes';
+    import { CANVAS_EXPERIENCE_PATH, CANVAS_ETHOS_PATH, TERMINAL_PATH } from '$lib/routes';
     import { withCanvasOrigin } from '$lib/canvas-origin';
     import type { PageData } from './$types';
 
@@ -139,7 +140,8 @@
             <p class="canvas-prose">
                 My objective function optimizes for
                 {#each ETHOS_ITEMS as item, index}<a
-                        href={withCanvasOrigin(highlightHref(terminalPath('ethos'), item.id))}
+                        href={highlightHref(CANVAS_ETHOS_PATH, item.id)}
+                        on:click={captureEthosNavigation}
                         class="canvas-band"
                         style={canvasBandStyle(ACCENTS.primary)}>{item.title.toLowerCase()}</a
                     >{proseSeparatorAfter(index, ETHOS_ITEMS.length)}{/each}.
