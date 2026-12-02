@@ -1,14 +1,14 @@
 <script lang="ts">
     import { page } from '$app/stores';
     import { BIO_NAME } from '$lib/bio';
-    import { canonicalUrl, stripRouteGroups, buildProfileGraph, serializeJsonLd } from '$lib/seo';
+    import { canonicalUrl, buildProfileGraph, serializeJsonLd } from '$lib/seo';
 
     export let title: string;
     export let description: string;
     /** Set on the one page whose primary subject is the person, so it carries the profile graph. */
     export let profilePage: boolean = false;
 
-    $: canonical = canonicalUrl(stripRouteGroups(requireRouteId($page.route.id)));
+    $: canonical = canonicalUrl(requireRouteId($page.route.id));
     $: jsonLdScript = profilePage
         ? `<script type="application/ld+json">${serializeJsonLd(buildProfileGraph())}<\/script>`
         : null;

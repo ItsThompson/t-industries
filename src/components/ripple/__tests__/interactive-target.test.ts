@@ -12,7 +12,7 @@ function element(markup: string): Element {
 describe('isInteractiveTarget', () => {
 	it('holds back for every control the page uses', () => {
 		const controls = [
-			'<a href="/terminal">link</a>',
+			'<a href="/experience">link</a>',
 			'<button type="button">press</button>',
 			'<input />',
 			'<select></select>',
@@ -31,7 +31,7 @@ describe('isInteractiveTarget', () => {
 	});
 
 	it('treats a child of a control as the control', () => {
-		const link = element('<a href="/terminal"><span>child</span></a>');
+		const link = element('<a href="/experience"><span>child</span></a>');
 
 		expect(isInteractiveTarget(link.firstElementChild)).toBe(true);
 	});

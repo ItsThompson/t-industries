@@ -6,6 +6,5 @@ export type WorkJump = (id: BioWorkId, trigger: HTMLElement, event: MouseEvent) 
 export interface BioActions {
     years: PhraseAction;
     places: PhraseAction;
-    continuousLearning: PhraseAction;
     work: (id: BioWorkId) => PhraseAction;
 }

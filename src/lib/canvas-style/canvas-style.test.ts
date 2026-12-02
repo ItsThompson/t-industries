@@ -7,7 +7,6 @@ import {
 	CANVAS_BAND_ALPHA_HOVER,
 	CANVAS_BAND_MIN_CONTRAST,
 	canvasBandColor,
-	CANVAS_GRAIN_OPACITY,
 	canvasBandStyle
 } from '.';
 import { ACCENTS } from '../accents';
@@ -109,16 +108,6 @@ describe('canvas band tokens', () => {
 
 	it('reads its color from the band custom property rather than a fixed color', () => {
 		expect(resolvedTreatment('.canvas-band')['background-color']).toBe('rgba(var(--band), var(--band-alpha))');
-	});
-});
-
-describe('CANVAS_GRAIN_OPACITY', () => {
-	it('shows the grain instead of burying it in the canvas tone', () => {
-		expect(CANVAS_GRAIN_OPACITY).toBeGreaterThanOrEqual(0.15);
-	});
-
-	it('stays a translucent coat, not an opaque image', () => {
-		expect(CANVAS_GRAIN_OPACITY).toBeLessThanOrEqual(1);
 	});
 });
 

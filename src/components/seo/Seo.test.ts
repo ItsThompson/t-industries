@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/svelte';
 import { Seo } from '.';
-import { resetPageRoute, setPageRoute } from '$lib/__mocks__/app-stores';
+import { resetPageRoute, setPageRoute, setPageUrl } from '$lib/__mocks__/app-stores';
 import { BIO_NAME } from '$lib/bio';
 import { canonicalUrl } from '$lib/seo';
 
@@ -39,6 +39,14 @@ describe('Seo', () => {
 		renderSeo();
 
 		expect(headHref('link[rel="canonical"]')).toBe(canonicalUrl('/experience'));
+	});
+
+	it('keeps query parameters and fragments out of canonical and social URLs', () => {
+		setPageUrl('/ethos', '?highlight=continuous-learning#principle');
+		renderSeo();
+
+		expect(headHref('link[rel="canonical"]')).toBe(canonicalUrl('/ethos'));
+		expect(headContent('meta[property="og:url"]')).toBe(canonicalUrl('/ethos'));
 	});
 
 	it('canonicalises the home page to the bare origin', () => {

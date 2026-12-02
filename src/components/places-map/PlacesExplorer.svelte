@@ -21,7 +21,7 @@
 
 <main id="places" class="places-page relative font-outfit text-canvas-ink">
     <header class="page-header">
-        <a class="back-link" href="{base}{CANVAS_PATH}">← The canvas</a>
+        <a class="back-link" href="{base}{CANVAS_PATH}">← Back to home</a>
         <div class="page-title-row">
             <h1>Places I’ve Called Home</h1>
             <div class="place-count">

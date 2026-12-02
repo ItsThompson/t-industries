@@ -2,121 +2,85 @@ import { describe, it, expect, vi } from 'vitest';
 import { fetchPinnedRepos, projectPageUrl } from '.';
 import type { PinnedProject } from '.';
 
-function createMockResponse(body: unknown, status = 200): Response {
-	return {
-		ok: status >= 200 && status < 300,
-		status,
-		text: () => Promise.resolve(JSON.stringify(body)),
-		json: () => Promise.resolve(body)
-	} as Response;
-}
-
 function createSuccessBody(
-	nodes: Array<{
-		name: string;
-		description: string | null;
-		url: string;
-		homepageUrl: string | null;
-		primaryLanguage: { name: string; color: string } | null;
-	}>
+	nodes: Array<{ name: string; url: string; homepageUrl: string | null }>
 ) {
-	return {
-		data: {
-			user: {
-				pinnedItems: { nodes }
-			}
-		}
-	};
+	return { data: { user: { pinnedItems: { nodes } } } };
 }
 
 describe('fetchPinnedRepos', () => {
-	it('returns an array of PinnedProject objects for a valid response', async () => {
+	it('returns project destinations in pinned order', async () => {
 		const mockNodes = [
 			{
-				name: 'my-project',
-				description: 'A cool project',
-				url: 'https://github.com/ItsThompson/my-project',
+				name: 'z-last-alphabetically',
+				url: 'https://github.com/ItsThompson/z-last-alphabetically',
 				homepageUrl: 'https://my-project.dev',
-				primaryLanguage: { name: 'TypeScript', color: '#3178c6' }
 			},
 			{
-				name: 'another-repo',
-				description: 'Another project',
-				url: 'https://github.com/ItsThompson/another-repo',
+				name: 'a-first-alphabetically',
+				url: 'https://github.com/ItsThompson/a-first-alphabetically',
 				homepageUrl: null,
-				primaryLanguage: { name: 'Go', color: '#00ADD8' }
-			}
+			},
 		];
-
-		const mockFetch = vi.fn().mockResolvedValue(createMockResponse(createSuccessBody(mockNodes)));
+		const mockFetch = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(JSON.stringify(createSuccessBody(mockNodes)))
+		);
 
 		const result = await fetchPinnedRepos('valid-token', mockFetch);
 
 		expect(result).toEqual<PinnedProject[]>([
 			{
-				name: 'my-project',
-				description: 'A cool project',
-				githubUrl: 'https://github.com/ItsThompson/my-project',
+				name: 'z-last-alphabetically',
+				githubUrl: 'https://github.com/ItsThompson/z-last-alphabetically',
 				homepageUrl: 'https://my-project.dev',
-				primaryLanguage: { name: 'TypeScript', color: '#3178c6' }
 			},
 			{
-				name: 'another-repo',
-				description: 'Another project',
-				githubUrl: 'https://github.com/ItsThompson/another-repo',
+				name: 'a-first-alphabetically',
+				githubUrl: 'https://github.com/ItsThompson/a-first-alphabetically',
 				homepageUrl: '',
-				primaryLanguage: { name: 'Go', color: '#00ADD8' }
-			}
+			},
 		]);
-
+		expect(result.map(projectPageUrl)).toEqual([
+			'https://my-project.dev',
+			'https://github.com/ItsThompson/a-first-alphabetically',
+		]);
 		expect(mockFetch).toHaveBeenCalledWith('https://api.github.com/graphql', {
 			method: 'POST',
 			headers: {
 				Authorization: 'Bearer valid-token',
-				'Content-Type': 'application/json'
+				'Content-Type': 'application/json',
 			},
-			body: expect.stringContaining('pinnedItems')
+			body: expect.stringContaining('pinnedItems(first: 6, types: REPOSITORY)'),
 		});
 	});
 
-	it('returns an empty array when user has no pinned repos', async () => {
-		const mockFetch = vi.fn().mockResolvedValue(createMockResponse(createSuccessBody([])));
+	it('returns an empty array when the user has no pinned repos', async () => {
+		const mockFetch = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(JSON.stringify(createSuccessBody([])))
+		);
 
-		const result = await fetchPinnedRepos('valid-token', mockFetch);
-
-		expect(result).toEqual([]);
+		expect(await fetchPinnedRepos('valid-token', mockFetch)).toEqual([]);
 	});
 
-	it('handles repos with null description and primaryLanguage', async () => {
-		const mockNodes = [
-			{
+	it('uses the repository destination when the homepage is an empty string', async () => {
+		const mockFetch = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(JSON.stringify(createSuccessBody([{
 				name: 'bare-repo',
-				description: null,
 				url: 'https://github.com/ItsThompson/bare-repo',
-				homepageUrl: null,
-				primaryLanguage: null
-			}
-		];
-
-		const mockFetch = vi.fn().mockResolvedValue(createMockResponse(createSuccessBody(mockNodes)));
-
-		const result = await fetchPinnedRepos('valid-token', mockFetch);
-
-		expect(result).toEqual<PinnedProject[]>([
-			{
-				name: 'bare-repo',
-				description: '',
-				githubUrl: 'https://github.com/ItsThompson/bare-repo',
 				homepageUrl: '',
-				primaryLanguage: null
-			}
-		]);
+			}])))
+		);
+
+		const [project] = await fetchPinnedRepos('valid-token', mockFetch);
+
+		expect(project.homepageUrl).toBe('');
+		expect(projectPageUrl(project)).toBe('https://github.com/ItsThompson/bare-repo');
 	});
 
 	it('throws with status code on non-200 response', async () => {
-		const mockFetch = vi
-			.fn()
-			.mockResolvedValue(createMockResponse({ message: 'Bad credentials' }, 401));
+		const mockFetch = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(JSON.stringify({ message: 'Bad credentials' }), { status: 401 })
+		);
 
 		await expect(fetchPinnedRepos('invalid-token', mockFetch)).rejects.toThrow(
 			'GitHub API request failed (status 401)'
@@ -124,11 +88,9 @@ describe('fetchPinnedRepos', () => {
 	});
 
 	it('throws on GraphQL errors in the response body', async () => {
-		const errorBody = {
-			errors: [{ message: 'Field "user" not found' }]
-		};
-
-		const mockFetch = vi.fn().mockResolvedValue(createMockResponse(errorBody));
+		const mockFetch = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(JSON.stringify({ errors: [{ message: 'Field "user" not found' }] }))
+		);
 
 		await expect(fetchPinnedRepos('valid-token', mockFetch)).rejects.toThrow(
 			'GitHub GraphQL errors: Field "user" not found'
@@ -136,30 +98,27 @@ describe('fetchPinnedRepos', () => {
 	});
 
 	it('throws when response has no data field', async () => {
-		const mockFetch = vi.fn().mockResolvedValue(createMockResponse({}));
+		const mockFetch = vi.fn<typeof fetch>().mockResolvedValue(new Response('{}'));
 
 		await expect(fetchPinnedRepos('valid-token', mockFetch)).rejects.toThrow(
 			'GitHub API returned no data'
 		);
 	});
 
-	it('throws a descriptive error on network failure', async () => {
-		const mockFetch = vi.fn().mockRejectedValue(new Error('Network request failed'));
+	it('preserves network failures', async () => {
+		const error = new Error('Network request failed');
+		const mockFetch = vi.fn<typeof fetch>().mockRejectedValue(error);
 
-		await expect(fetchPinnedRepos('valid-token', mockFetch)).rejects.toThrow(
-			'Network request failed'
-		);
+		await expect(fetchPinnedRepos('valid-token', mockFetch)).rejects.toBe(error);
 	});
 });
 
 function pinnedProject(overrides: Partial<PinnedProject> = {}): PinnedProject {
 	return {
 		name: 'my-project',
-		description: '',
 		githubUrl: 'https://github.com/ItsThompson/my-project',
 		homepageUrl: '',
-		primaryLanguage: null,
-		...overrides
+		...overrides,
 	};
 }
 

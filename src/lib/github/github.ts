@@ -6,13 +6,8 @@ const PINNED_REPOS_QUERY = `
         nodes {
           ... on Repository {
             name
-            description
             url
             homepageUrl
-            primaryLanguage {
-              name
-              color
-            }
           }
         }
       }
@@ -55,9 +50,7 @@ export async function fetchPinnedRepos(
 
 	return nodes.map((node) => ({
 		name: node.name,
-		description: node.description ?? '',
 		githubUrl: node.url,
-		homepageUrl: node.homepageUrl ?? '',
-		primaryLanguage: node.primaryLanguage
+		homepageUrl: node.homepageUrl ?? ''
 	}));
 }

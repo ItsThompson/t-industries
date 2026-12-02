@@ -52,8 +52,6 @@ export function canvasBandStyle(accent: string): string {
   ].join(";");
 }
 
-export const CANVAS_GRAIN_OPACITY = 0.6;
-
 function mix(from: string, to: string, amount: number): string {
   return formatHex(interpolate([from, to], "rgb")(amount));
 }

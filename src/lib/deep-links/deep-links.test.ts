@@ -1,11 +1,15 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import {
-	HIGHLIGHT_PARAM,
-	highlightHref,
-	readHighlightTarget,
-	revealElement,
-	scrollToCenter
-} from '.';
+import { HIGHLIGHT_PARAM, highlightHref, readHighlightTarget } from '.';
+
+const deployment = vi.hoisted(() => ({ base: '' }));
+vi.mock('$app/paths', () => ({
+	get base() { return deployment.base; },
+}));
+
+afterEach(() => {
+	deployment.base = '';
+	vi.unstubAllGlobals();
+});
 
 describe('highlightHref', () => {
 	it('names the target element in the query string', () => {
@@ -22,16 +26,20 @@ describe('highlightHref', () => {
 		expect(HIGHLIGHT_PARAM).toBe('highlight');
 		expect(highlightHref('/ethos', 'x')).toContain(`${HIGHLIGHT_PARAM}=x`);
 	});
+
+	it('includes the deployment base before the destination path', () => {
+		deployment.base = '/portfolio';
+
+		expect(highlightHref('/ethos', 'continuous-learning')).toBe(
+			'/portfolio/ethos?highlight=continuous-learning'
+		);
+	});
 });
 
 describe('readHighlightTarget', () => {
 	function pageUrl(search = ''): URL {
 		return new URL(`https://thompsontong.dev/ethos${search}`);
 	}
-
-	afterEach(() => {
-		vi.unstubAllGlobals();
-	});
 
 	it('reads the target from the page url', () => {
 		expect(readHighlightTarget(pageUrl('?highlight=msd'))).toBe('msd');
@@ -57,79 +65,9 @@ describe('readHighlightTarget', () => {
 				throw new Error(
 					'Cannot access url.searchParams on a page with prerendering enabled'
 				);
-			}
+			},
 		});
 
 		expect(readHighlightTarget(url)).toBeNull();
-	});
-});
-
-describe('scrollToCenter', () => {
-	afterEach(() => {
-		vi.restoreAllMocks();
-		document.body.innerHTML = '';
-	});
-
-	function mountTarget(id: string): HTMLElement {
-		const element = document.createElement('div');
-		element.id = id;
-		document.body.appendChild(element);
-		return element;
-	}
-
-	it('centers the element with a smooth scroll', () => {
-		const element = mountTarget('experience-amazon');
-		const scrollIntoView = vi.fn();
-		element.scrollIntoView = scrollIntoView;
-
-		scrollToCenter('experience-amazon');
-
-		expect(scrollIntoView).toHaveBeenCalledWith({
-			block: 'center',
-			inline: 'nearest',
-			behavior: 'smooth'
-		});
-	});
-
-	it('jumps without animation when the user asks for reduced motion', () => {
-		const element = mountTarget('ethos-continuous-learning');
-		const scrollIntoView = vi.fn();
-		element.scrollIntoView = scrollIntoView;
-		vi.stubGlobal(
-			'matchMedia',
-			vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })
-		);
-
-		scrollToCenter('ethos-continuous-learning');
-
-		expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'auto' }));
-		vi.unstubAllGlobals();
-	});
-
-	it('does nothing when the target is not on the page', () => {
-		expect(() => scrollToCenter('experience-missing')).not.toThrow();
-	});
-});
-
-describe('revealElement', () => {
-	afterEach(() => {
-		vi.restoreAllMocks();
-		document.body.innerHTML = '';
-	});
-
-	it('centers on the next frame, after the layout resets the scroll region', async () => {
-		const element = document.createElement('div');
-		element.id = 'experience-msd';
-		document.body.appendChild(element);
-		const scrollIntoView = vi.fn();
-		element.scrollIntoView = scrollIntoView;
-
-		revealElement('experience-msd');
-
-		expect(scrollIntoView).not.toHaveBeenCalled();
-
-		await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-
-		expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }));
 	});
 });

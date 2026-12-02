@@ -94,7 +94,6 @@
 .canvas-band:focus-visible,
 .canvas-text-link:focus-visible,
 .canvas-project-link:focus-visible,
-.canvas-focus:focus-visible,
 .canvas-focus-wide:focus-visible,
 .canvas-focus-strong:focus-visible {
   outline-style: solid;
@@ -133,11 +132,4 @@
   font-weight: var(--font-weight-light);
   line-height: var(--text-leading-normal);
   color: var(--canvas-text);
-}
-
-.canvas-note-hint {
-  font-size: var(--text-hint-size);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-note);
-  color: var(--canvas-text-muted);
 }

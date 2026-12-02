@@ -2,15 +2,12 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { InlinePhrase } from '..';
-import type { NoteScreenshot, PhraseAppearance } from '..';
-import { lastingPhraseAppearance } from '..';
-import { terminalPhraseAppearance } from '../../terminal/bio/appearance';
+import type { NoteScreenshot } from '..';
 import type { Activate, NoteCard, PhraseAction } from '..';
 import { canvasTreatmentFor } from '$lib/styles/__tests__/stylesheet';
 import { THEME_COLORS } from '$lib/theme';
 
 const ACCENT = '#FF6363';
-const RETURN_SYMBOL = '\u21B5';
 
 const MEDIA: NoteScreenshot = {
     staticAssetPathWithDeployBase: '/old-site.png',
@@ -22,15 +19,10 @@ const MEDIA: NoteScreenshot = {
 const CARD: NoteCard = {
     label: 'Label / Test',
     note: 'A note that is long enough to describe what the action reveals.',
-    hint: 'CLICK TO OPEN',
 };
 
 function reveal(card: NoteCard = CARD): PhraseAction {
     return { kind: 'describe', target: 'test', accent: ACCENT, card };
-}
-
-function act(onActivate: Activate = vi.fn(), card: NoteCard = CARD): PhraseAction {
-    return { kind: 'activate', target: 'test', accent: ACCENT, card, onActivate };
 }
 
 function navigate(props: { href?: string; card?: NoteCard; onActivate?: Activate } = {}): PhraseAction {
@@ -44,8 +36,8 @@ function navigate(props: { href?: string; card?: NoteCard; onActivate?: Activate
     };
 }
 
-function renderPhrase(action: PhraseAction, appearance: PhraseAppearance = terminalPhraseAppearance) {
-    return render(InlinePhrase, { props: { action, appearance } });
+function renderPhrase(action: PhraseAction) {
+    return render(InlinePhrase, { props: { action } });
 }
 
 function trigger(container: HTMLElement): HTMLElement {
@@ -65,7 +57,7 @@ describe('InlinePhrase', () => {
         cleanup();
     });
 
-    it('uses the lasting presentation when the caller supplies no appearance', () => {
+    it('paints the trigger and card with the site treatments', () => {
         const { container } = render(InlinePhrase, { props: { action: reveal() } });
         expect(canvasTreatmentFor(trigger(container))['background-color']).toBe('rgba(var(--band), var(--band-alpha))');
         expect(trigger(container).className).toContain('cursor-help');
@@ -83,23 +75,8 @@ describe('InlinePhrase', () => {
         expect(element.classList.contains('canvas-band')).toBe(true);
         expect(element.getAttribute('href')).toBe('/experience');
         expect(element.style.getPropertyValue('--band')).toBe('255,99,99');
-    });
-
-    it('accepts independent trigger and card appearance without changing link semantics', () => {
-        const appearance: PhraseAppearance = {
-            trigger: ({ accent, kind }) => ({ classes: `custom-${kind}`, style: `color:${accent}` }),
-            card: () => ({
-                classes: 'custom-card', style: undefined,
-                labelClasses: 'custom-label', labelStyle: undefined,
-                noteClasses: 'custom-note', hintClasses: 'custom-hint',
-            }),
-        };
-        const { container } = render(InlinePhrase, { props: { action: navigate(), appearance } });
-        expect(trigger(container).tagName).toBe('A');
-        expect(trigger(container).getAttribute('href')).toBe('/experience');
-        expect(trigger(container).className).toBe('custom-navigate');
-        expect(cardFor(container).className).toContain('custom-card');
-        expect(cardFor(container).firstElementChild?.className).toBe('custom-label');
+        expect(element.className).toBe(element.className.trim());
+        expect(element.className).not.toContain('  ');
     });
 
     describe('placing the card', () => {
@@ -146,6 +123,34 @@ describe('InlinePhrase', () => {
             expect(cardLeft(container)).toBe('60px');
         });
 
+        it('measures the rendered card before positioning it', async () => {
+            const { container } = renderPhrase(reveal());
+            trigger(container).getBoundingClientRect = () => new DOMRect(100, 100, 120, 20);
+            cardFor(container).getBoundingClientRect = () => new DOMRect(0, 0, 256, 96);
+
+            await fireEvent.focus(trigger(container));
+            await tick();
+
+            expect(cardFor(container).style.left).toBe('32px');
+            expect(cardFor(container).style.top).toBe('128px');
+        });
+
+        it('repositions an open card when the viewport resizes', async () => {
+            const { container } = renderPhrase(reveal());
+            const element = trigger(container);
+            element.getBoundingClientRect = () => new DOMRect(100, 100, 120, 20);
+            await fireEvent.focus(element);
+            await tick();
+            expect(cardFor(container).style.left).toBe('160px');
+
+            element.getBoundingClientRect = () => new DOMRect(200, 100, 120, 20);
+            await fireEvent.resize(window);
+            await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+            await tick();
+
+            expect(cardFor(container).style.left).toBe('260px');
+        });
+
         it('anchors to the first line when focus opens the card', async () => {
             const { container } = renderPhrase(reveal());
             wrapAcrossTwoLines(trigger(container));
@@ -159,17 +164,12 @@ describe('InlinePhrase', () => {
         it('closes the card once its phrase scrolls out of view', async () => {
             const { container } = renderPhrase(reveal());
             const element = trigger(container);
-            element.getBoundingClientRect = () =>
-                ({
-                    top: window.innerHeight + 100,
-                    bottom: window.innerHeight + 120,
-                    left: 0,
-                    width: 0,
-                    height: 0,
-                }) as DOMRect;
-
+            element.getBoundingClientRect = () => new DOMRect(0, 100, 120, 20);
             await fireEvent.focus(element);
             await tick();
+            expect(cardFor(container).classList.contains('visible')).toBe(true);
+
+            element.getBoundingClientRect = () => new DOMRect(0, window.innerHeight + 100, 120, 20);
             await fireEvent.scroll(window);
             await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
             await tick();
@@ -186,53 +186,6 @@ describe('InlinePhrase', () => {
             expect(element.tagName).toBe('A');
             expect(element.getAttribute('href')).toBe('/experience');
             expect(element.hasAttribute('role')).toBe(false);
-        });
-
-        it('gives a phrase that acts in place button semantics, on a span', async () => {
-            const onActivate = vi.fn();
-            const { container } = renderPhrase(act(onActivate));
-            const element = trigger(container);
-
-            // A span keeps the phrase in the text flow, so it wraps like prose.
-            expect(element.tagName).toBe('SPAN');
-            expect(element.getAttribute('role')).toBe('button');
-            expect(element.getAttribute('tabindex')).toBe('0');
-
-            await fireEvent.click(element);
-            expect(onActivate).toHaveBeenCalledTimes(1);
-        });
-
-        it('activates a span phrase from the keyboard', async () => {
-            const onActivate = vi.fn();
-            const { container } = renderPhrase(act(onActivate));
-            const element = trigger(container);
-
-            await fireEvent.keyDown(element, { key: 'Enter' });
-            expect(onActivate).toHaveBeenCalledTimes(1);
-
-            await fireEvent.keyDown(element, { key: ' ' });
-            expect(onActivate).toHaveBeenCalledTimes(2);
-        });
-
-        it('hands the trigger element to the handler, for callers that need its position', async () => {
-            const onActivate = vi.fn();
-            const { container } = renderPhrase(act(onActivate));
-            const element = trigger(container);
-
-            await fireEvent.click(element);
-            expect(onActivate.mock.calls[0][1]).toBe(element);
-
-            await fireEvent.keyDown(element, { key: 'Enter' });
-            expect(onActivate.mock.calls[1][1]).toBe(element);
-        });
-
-        it('marks a keyboard activation as such, so focus can return on close', async () => {
-            const onActivate = vi.fn();
-            const { container } = renderPhrase(act(onActivate));
-
-            await fireEvent.keyDown(trigger(container), { key: 'Enter' });
-
-            expect(onActivate.mock.calls[0][0].detail).toBe(0);
         });
 
         it('renders a focusable span when the phrase only reveals its card', () => {
@@ -285,22 +238,48 @@ describe('InlinePhrase', () => {
             expect(trigger(container).getAttribute('href')).toBe('#experience-amazon');
         });
 
-        it('hands the click to its handler, which can keep the page in place', async () => {
+        it.each([
+            { detail: 1 },
+            { detail: 0 },
+            { ctrlKey: true },
+            { metaKey: true },
+            { shiftKey: true },
+            { altKey: true },
+            { button: 1 },
+        ])('passes the original click to the caller without preventing navigation: %j', async (options) => {
             const onActivate = vi.fn();
             const { container } = renderPhrase(cardless({ onActivate }));
+            const element = trigger(container);
+            const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...options });
 
-            await fireEvent.click(trigger(container));
+            await fireEvent(element, event);
 
-            expect(onActivate).toHaveBeenCalledTimes(1);
+            expect(onActivate).toHaveBeenCalledExactlyOnceWith(event, element);
+            expect(onActivate.mock.calls[0][0]).toBe(event);
+            expect(event.defaultPrevented).toBe(false);
+        });
+
+        it('lets the caller prevent native navigation', async () => {
+            const { container } = renderPhrase(cardless({ onActivate: (event) => event.preventDefault() }));
+            const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+
+            await fireEvent(trigger(container), event);
+
+            expect(event.defaultPrevented).toBe(true);
         });
 
         it('leaves keyboard activation to the browser, so Enter follows the link', async () => {
             const onActivate = vi.fn();
             const { container } = renderPhrase(cardless({ onActivate }));
 
-            await fireEvent.keyDown(trigger(container), { key: 'Enter' });
+            const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+            const space = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+            await fireEvent(trigger(container), enter);
+            await fireEvent(trigger(container), space);
 
             expect(onActivate).not.toHaveBeenCalled();
+            expect(enter.defaultPrevented).toBe(false);
+            expect(space.defaultPrevented).toBe(false);
         });
 
         it('reveals nothing on hover or focus', async () => {
@@ -351,6 +330,31 @@ describe('InlinePhrase', () => {
             expect(cardFor(container).className).toContain('invisible');
         });
 
+        it('hides the card when focus leaves the phrase', async () => {
+            const { container } = renderPhrase(reveal());
+            await fireEvent.focus(trigger(container));
+            await tick();
+            expect(cardFor(container).classList.contains('visible')).toBe(true);
+
+            await fireEvent.blur(trigger(container));
+            await tick();
+
+            expect(cardFor(container).classList.contains('invisible')).toBe(true);
+        });
+
+        it('keeps the card open when focus scrolls an onscreen phrase', async () => {
+            const { container } = renderPhrase(reveal());
+            trigger(container).getBoundingClientRect = () => new DOMRect(100, 100, 120, 20);
+            await fireEvent.focus(trigger(container));
+            await tick();
+
+            await fireEvent.scroll(window);
+            await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+            await tick();
+
+            expect(cardFor(container).classList.contains('visible')).toBe(true);
+        });
+
         it('hides the card on Escape', async () => {
             const { container } = renderPhrase(reveal());
 
@@ -360,26 +364,6 @@ describe('InlinePhrase', () => {
             await tick();
 
             expect(cardFor(container).className).toContain('invisible');
-        });
-    });
-
-    describe('activating the card', () => {
-        it('marks an anchor as opening a target', () => {
-            const { container } = renderPhrase(navigate({ href: '/experience' }));
-
-            expect(cardFor(container).textContent).toContain(RETURN_SYMBOL);
-        });
-
-        it('marks an in-place phrase as opening a target', () => {
-            const { container } = renderPhrase(act());
-
-            expect(cardFor(container).textContent).toContain(RETURN_SYMBOL);
-        });
-
-        it('leaves the return symbol off a phrase that only reveals its card', () => {
-            const { container } = renderPhrase(reveal());
-
-            expect(cardFor(container).textContent).not.toContain(RETURN_SYMBOL);
         });
     });
 
@@ -439,9 +423,9 @@ describe('InlinePhrase', () => {
         });
     });
 
-    describe('canvas mode', () => {
+    describe('highlight and card treatments', () => {
         function canvasPhrase(action: PhraseAction = reveal()) {
-            return renderPhrase(action, lastingPhraseAppearance);
+            return renderPhrase(action);
         }
 
         it('paints a band behind the words instead of a dotted underline', () => {
@@ -501,30 +485,14 @@ describe('InlinePhrase', () => {
             expect(element.hasAttribute('href')).toBe(false);
             expect(element.getAttribute('aria-describedby')).toBe(cardFor(container).id);
             expect(element.className).toContain('cursor-help');
+            expect(element.className).toBe(element.className.trim());
+            expect(element.className).not.toContain('  ');
         });
 
         it('keeps the navigation cursor on a phrase that goes somewhere', () => {
             const { container } = canvasPhrase(navigate());
 
             expect(trigger(container).className).not.toContain('cursor-help');
-        });
-
-        it('leaves out the hint line when the card names none', async () => {
-            const { container } = canvasPhrase(reveal({ label: 'Label / Test' }));
-
-            await fireEvent.focus(trigger(container));
-            await tick();
-
-            expect(cardFor(container).textContent).not.toContain('CLICK TO OPEN');
-        });
-
-        it('still shows the hint line when the card names one', async () => {
-            const { container } = canvasPhrase(reveal({ label: 'Label / Test', hint: 'JUMP HERE' }));
-
-            await fireEvent.focus(trigger(container));
-            await tick();
-
-            expect(cardFor(container).textContent).toContain('JUMP HERE');
         });
 
         it('keeps the card position logic, so a canvas card lands on its line', async () => {

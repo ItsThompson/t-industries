@@ -14,7 +14,6 @@ export default {
     extend: {
       colors: THEME_COLORS,
       fontFamily: {
-        display: ['VT323', 'monospace'],
         outfit: ['var(--font-body)']
       }
     }

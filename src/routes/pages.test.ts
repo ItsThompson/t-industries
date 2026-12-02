@@ -1,18 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, cleanup } from "@testing-library/svelte";
+import { render, cleanup, within } from "@testing-library/svelte";
 import type { ComponentType } from "svelte";
-import CanvasPage from "./(canvas)/+page.svelte";
-import CanvasExperiencePage from "./(canvas)/experience/+page.svelte";
-import CanvasPlacesPage from "./(canvas)/places/+page.svelte";
-import CanvasEthosPage from "./(canvas)/ethos/+page.svelte";
+import HomePage from "./+page.svelte";
+import ExperiencePage from "./experience/+page.svelte";
+import PlacesPage from "./places/+page.svelte";
+import EthosPage from "./ethos/+page.svelte";
 import { installMapMeasurements } from "../components/places-map/__mocks__/browser";
-import TerminalPage from "./(terminal)/terminal/+page.svelte";
-import ExperiencePage from "./(terminal)/terminal/experience/+page.svelte";
-import ProjectsPage from "./(terminal)/terminal/projects/+page.svelte";
-import EthosPage from "./(terminal)/terminal/ethos/+page.svelte";
 import { resetPageRoute, setPageRoute } from "$lib/__mocks__/app-stores";
 import { BIO_NAME } from "$lib/bio";
-import { canonicalUrl, stripRouteGroups } from "$lib/seo";
+import { canonicalUrl, routePathFromFile } from "$lib/seo";
 
 interface RouteCase {
   component: ComponentType;
@@ -23,52 +19,28 @@ interface RouteCase {
 
 const ROUTES: RouteCase[] = [
   {
-    component: CanvasPage,
+    component: HomePage,
     props: { data: { projects: [] } },
-    path: "/(canvas)",
-    expectedHeading: BIO_NAME,
-  },
-  {
-    component: CanvasExperiencePage,
-    props: {},
-    path: "/(canvas)/experience",
-    expectedHeading: "Experience",
-  },
-  {
-    component: CanvasPlacesPage,
-    props: {},
-    path: "/(canvas)/places",
-    expectedHeading: "Places I’ve Called Home",
-  },
-  {
-    component: CanvasEthosPage,
-    props: {},
-    path: "/(canvas)/ethos",
-    expectedHeading: "Ethos.",
-  },
-  {
-    component: TerminalPage,
-    props: {},
-    path: "/(terminal)/terminal",
+    path: "/",
     expectedHeading: BIO_NAME,
   },
   {
     component: ExperiencePage,
     props: {},
-    path: "/(terminal)/terminal/experience",
-    expectedHeading: "EXPERIENCE",
+    path: "/experience",
+    expectedHeading: "Experience",
   },
   {
-    component: ProjectsPage,
-    props: { data: { projects: [] } },
-    path: "/(terminal)/terminal/projects",
-    expectedHeading: "PROJECTS",
+    component: PlacesPage,
+    props: {},
+    path: "/places",
+    expectedHeading: "Places I’ve Called Home",
   },
   {
     component: EthosPage,
     props: {},
-    path: "/(terminal)/terminal/ethos",
-    expectedHeading: "ETHOS",
+    path: "/ethos",
+    expectedHeading: "Ethos.",
   },
 ];
 
@@ -87,12 +59,19 @@ function headDescription(): string {
 }
 
 function renderRoute(route: RouteCase): ReturnType<typeof render> {
-  if (route.component === CanvasPlacesPage) installMapMeasurements();
+  if (route.component === PlacesPage) installMapMeasurements();
   setPageRoute(route.path);
   return render(route.component, { props: route.props });
 }
 
 describe("route pages", () => {
+  it("registers exactly the four public pages without duplicates", () => {
+    const registeredPaths = Object.keys(PAGE_SOURCES).map(routePathFromFile).sort();
+    expect(registeredPaths).toEqual(["/", "/ethos", "/experience", "/places"]);
+    expect(new Set(registeredPaths).size).toBe(registeredPaths.length);
+    expect(ROUTES.map(route => route.path).sort()).toEqual(registeredPaths);
+  });
+
   beforeEach(() => {
     // The R&D list fetches remote data on mount; reject so the render is deterministic and offline.
     vi.stubGlobal(
@@ -145,8 +124,28 @@ describe("route pages", () => {
         document.head
           .querySelector('link[rel="canonical"]')
           ?.getAttribute("href"),
-      ).toBe(canonicalUrl(stripRouteGroups(route.path)));
+      ).toBe(canonicalUrl(route.path));
     });
+  });
+
+  it.each(ROUTES.filter(route => route.path !== "/"))("provides a native home link on $path", route => {
+    const view = renderRoute(route);
+    expect(within(view.container).getByRole("link", { name: "← Back to home" }).getAttribute("href")).toBe("/");
+  });
+
+  it("uses the approved page titles", () => {
+    const titles = ROUTES.map(route => {
+      const { unmount } = renderRoute(route);
+      const title = document.title;
+      unmount();
+      return title;
+    });
+    expect(titles).toEqual([
+      "Thompson Tong | Software Engineer",
+      "Experience | Thompson Tong",
+      "Places Lived | Thompson Tong",
+      "Ethos | Thompson Tong",
+    ]);
   });
 
   it("gives every page a distinct title and description so none compete for one query", () => {
