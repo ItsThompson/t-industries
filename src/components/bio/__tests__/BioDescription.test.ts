@@ -85,6 +85,17 @@ describe("shared bio prose", () => {
       return element;
     }
 
+    it('shows age as whole years in the biography', () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-15T12:00:00Z'));
+      try {
+        const { container } = renderBio();
+        expect(proseWithoutNotes(container)).toContain("I'm a 21 year old software engineer");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it("keeps the bio prose word for word", () => {
       const { container } = renderBio();
       const text = container.textContent ?? "";

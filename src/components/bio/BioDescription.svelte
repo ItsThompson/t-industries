@@ -1,20 +1,21 @@
 <script lang="ts">
-    import { Age } from '../age';
     import { InlinePhrase } from '../inline-phrase';
     import { createBioActions } from './bio-actions';
     import type { WorkJump } from './types';
-    import { yearsOfExperience } from '$lib/identity';
+    import { calculateAge, yearsOfExperience } from '$lib/identity';
 
     let className: string = 'text-sm';
     export { className as class };
     export let onWorkJump: WorkJump | undefined = undefined;
+
+    const ageInYears = calculateAge();
 
     $: actions = createBioActions(onWorkJump);
     $: yearsInExperience = yearsOfExperience();
 </script>
 
 <p class={className}>
-    I'm a <Age floored={true} /> year old software engineer with
+    I'm a {ageInYears} year old software engineer with
     <InlinePhrase action={actions.years}>{yearsInExperience} years of experience</InlinePhrase
     >
     building and shipping production software at scale. I've lived in <InlinePhrase

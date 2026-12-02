@@ -20,7 +20,7 @@
     <!-- Paint before hydration so direct loads and overscroll share the paper background. -->
     <style>
         body {
-            background-color: var(--color-paper);
+            background-color: var(--paper);
         }
     </style>
 </svelte:head>

@@ -76,7 +76,8 @@ describe('root layout', () => {
 
 		const style = Array.from(document.head.querySelectorAll('style')).map(element => element.textContent).join('\n');
 
-		expect(style).toContain('background-color: var(--color-paper)');
+		expect(style).toContain('background-color: var(--paper)');
+		expect(declarationsFor(':root')['--paper']).toBe('var(--color-paper)');
 		expect(declarationsFor(':root')['--color-paper']).toBe(THEME_COLORS.paper);
 	});
 

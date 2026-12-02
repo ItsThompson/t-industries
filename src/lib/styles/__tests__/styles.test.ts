@@ -18,7 +18,7 @@ describe('canonical palette', () => {
     });
 
     it('keeps route backgrounds in prerendered head styles and loads shared treatments at root', () => {
-        expect(rootLayout).toMatch(/<svelte:head>[\s\S]*background-color: var\(--color-paper\)/);
+        expect(rootLayout).toMatch(/<svelte:head>[\s\S]*background-color: var\(--paper\)/);
         for (const file of ['tokens.css', 'global.css', 'site.css']) expect(rootLayout).toContain(file);
         expect(site).not.toMatch(/(?:^|\})\s*(?:body|html|a|button)\s*\{/);
     });
