@@ -3,5 +3,5 @@ export interface EthosItem {
 	id: string;
 	title: string;
 	description: string;
-	walkingTheWalk: string;
+	evidence: string;
 }

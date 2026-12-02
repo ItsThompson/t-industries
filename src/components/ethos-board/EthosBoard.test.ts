@@ -75,7 +75,7 @@ describe('ethos board content', () => {
         for (const item of ETHOS_ITEMS) {
             expect(getByRole('link', { name: item.title }).getAttribute('href')).toBe(`/ethos?highlight=${item.id}`);
             expect(container.textContent).toContain(item.description);
-            expect(container.textContent).toContain(item.walkingTheWalk);
+            expect(container.textContent).toContain(item.evidence);
             expect(container.querySelector(`#${ethosAnchorId(item.id)}`)?.getAttribute('tabindex')).toBe('-1');
         }
         expect(getAllByText('In practice')).toHaveLength(3);

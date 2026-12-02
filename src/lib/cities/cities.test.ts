@@ -67,9 +67,8 @@ describe('cities', () => {
 	});
 
 	it('agrees with the count in the ethos page copy', () => {
-		expect(ETHOS_ITEMS[0].walkingTheWalk).toContain(
-			`${CITY_COUNT} cities, ${continentCount(CITIES)} continents`
-		);
+		expect(ETHOS_ITEMS[0].evidence).toContain(`${CITY_COUNT} cities`);
+		expect(ETHOS_ITEMS[0].evidence).toContain(`${continentCount(CITIES)} continents`);
 	});
 });
 

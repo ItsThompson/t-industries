@@ -21,7 +21,7 @@ for (const width of [320, 390, 768, 1099, 1100, 1280, 1512, 1920]) {
         for (const item of ETHOS_ITEMS) {
             const sheet = page.locator(`#${ethosAnchorId(item.id)}`);
             await expect(sheet.getByText(item.description, { exact: true })).toBeVisible();
-            await expect(sheet.getByText(item.walkingTheWalk, { exact: true })).toBeVisible();
+            await expect(sheet.getByText(item.evidence, { exact: true })).toBeVisible();
             const textFits = await sheet.locator('p').evaluateAll(paragraphs => paragraphs.every(paragraph =>
                 paragraph.scrollWidth <= paragraph.clientWidth && paragraph.scrollHeight <= paragraph.clientHeight));
             expect(textFits).toBe(true);

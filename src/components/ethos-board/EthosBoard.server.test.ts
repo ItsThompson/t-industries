@@ -31,7 +31,7 @@ describe('ethos board server rendering', () => {
                 expect(html).toContain(ethosAnchorId(item.id));
                 expect(html).toContain(item.title);
                 expect(html).toContain(item.description);
-                expect(html).toContain(item.walkingTheWalk);
+                expect(html).toContain(item.evidence);
             }
             expect(html.match(/<article\b/g)).toHaveLength(3);
             expect(html).not.toContain('data-selected="true"');

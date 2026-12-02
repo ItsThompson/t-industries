@@ -38,7 +38,7 @@ for (const [index, item] of ETHOS_ITEMS.entries()) {
       sheet.getByText(item.description, { exact: true }),
     ).toBeVisible();
     await expect(
-      sheet.getByText(item.walkingTheWalk, { exact: true }),
+      sheet.getByText(item.evidence, { exact: true }),
     ).toBeVisible();
     await expect(page.locator('article[data-selected="true"]')).toHaveCount(1);
   });
@@ -194,7 +194,7 @@ test("all content stays exposed, with neutral paper for unknown targets and no p
       sheet.getByText(item.description, { exact: true }),
     ).toBeVisible();
     await expect(
-      sheet.getByText(item.walkingTheWalk, { exact: true }),
+      sheet.getByText(item.evidence, { exact: true }),
     ).toBeVisible();
     await expect(sheet).toHaveCSS("background-color", PAPER_COLOR);
     await expect(sheet.locator("img")).toHaveAttribute("alt", "");
@@ -283,7 +283,7 @@ test("touch selection gives feedback without dragging or hiding content", async 
   await expect(sheet).toHaveAttribute("data-selected", "true");
   await expect(sheet).toHaveCSS("background-color", SELECTED_COLORS[1]);
   await expect(
-    sheet.getByText(ETHOS_ITEMS[1].walkingTheWalk, { exact: true }),
+    sheet.getByText(ETHOS_ITEMS[1].evidence, { exact: true }),
   ).toBeVisible();
   await expect(sheet).toHaveAttribute("tabindex", "-1");
   await context.close();
@@ -297,6 +297,6 @@ test("static HTML exposes every paragraph before hydration", async ({
   const html = await response.text();
   for (const item of ETHOS_ITEMS) {
     expect(html).toContain(item.description);
-    expect(html).toContain(item.walkingTheWalk);
+    expect(html).toContain(item.evidence);
   }
 });
