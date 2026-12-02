@@ -2,6 +2,7 @@
     import { onMount } from 'svelte';
     import { base } from '$app/paths';
     import { BioDescription } from '../components/bio';
+    import { NameToggle } from '../components/name-toggle';
     import { Seo } from '../components/seo';
     import { OpeningComposition, MarginObjects } from '../components/decorations';
     import { SocialRow } from '../components/social-row';
@@ -24,6 +25,7 @@
 
     let workArrow: WorkArrow;
     let markedId: string | null = null;
+    let showDecorations = false;
 
     function handleWorkJump(id: BioWorkId, trigger: HTMLElement, event: MouseEvent): void {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -69,10 +71,13 @@
 
 <div data-decoration-page class="relative isolate min-h-dvh font-outfit text-ink">
     <div class="home-content mx-auto max-w-3xl px-6">
-        <OpeningComposition>
+        <OpeningComposition visible={showDecorations}>
             <h1 class="intro-heading text-4xl font-medium leading-tight tracking-[-0.012em]">
                 <span class="block font-normal text-muted">Hi, my name is</span>
-                Thompson Tong
+                <NameToggle
+                    pressed={showDecorations}
+                    onToggle={() => { showDecorations = !showDecorations; }}
+                />
             </h1>
         </OpeningComposition>
 
@@ -99,7 +104,7 @@
             {/if}
         </div>
 
-        <MarginObjects />
+        <MarginObjects visible={showDecorations} />
 
         <section>
             <h2

@@ -25,4 +25,10 @@ export type PhraseAction =
           card?: NoteCard;
           onActivate?: Activate;
       })
-    | (PhraseBase & { kind: 'describe'; card: NoteCard });
+    | (PhraseBase & { kind: 'describe'; card: NoteCard })
+    | (PhraseBase & {
+          kind: 'toggle';
+          pressed: boolean;
+          onActivate: Activate;
+          card?: never;
+      });

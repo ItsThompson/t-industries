@@ -1,8 +1,8 @@
 import type { PhraseAction } from './types';
 
 export interface TriggerDescriptor {
-    element: 'a' | 'span';
-    attributes: { href: string } | { tabindex: number };
+    element: 'a' | 'span' | 'button';
+    attributes: { href: string } | { tabindex: number } | { type: 'button'; 'aria-pressed': boolean };
     role: undefined;
 }
 
@@ -18,5 +18,11 @@ export function triggerFor(action: PhraseAction): TriggerDescriptor {
             return { element: 'a', attributes: { href: action.href }, role: undefined };
         case 'describe':
             return REVEAL;
+        case 'toggle':
+            return {
+                element: 'button',
+                attributes: { type: 'button', 'aria-pressed': action.pressed },
+                role: undefined,
+            };
     }
 }

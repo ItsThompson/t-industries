@@ -20,7 +20,7 @@ Personal portfolio website built with SvelteKit, TypeScript, and Tailwind CSS.
 
 ## Introduction
 
-This is the source code for [t-industri.es](https://t-industri.es), my personal portfolio website. Built with SvelteKit and styled with Tailwind CSS, it features a dynamic pipes background animation, real-time data fetching from a Google Sheets backend for R&D interests, and automated deployment to GitHub Pages via GitHub Actions.
+This is the source code for [t-industri.es](https://t-industri.es), my personal website for sharing my work, projects, and current interests. It includes an interactive experience timeline, illustrated maps of places I've lived, and an ethos board that explores my personal principles. Built with SvelteKit, TypeScript, and Tailwind CSS, the site deploys to GitHub Pages through GitHub Actions.
 
 ## Tech Stack
 

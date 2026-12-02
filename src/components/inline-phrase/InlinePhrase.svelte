@@ -122,6 +122,7 @@
     role={trigger.role}
     aria-describedby={card ? cardId : undefined}
     class={['highlight-band', action.kind === 'describe' ? 'cursor-help' : '', className].filter(Boolean).join(' ')}
+    class:cursor-pointer={action.kind === 'toggle'}
     style={highlightBandStyle(action.accent)}
     on:click={handleClick}
     on:mouseenter={handlePointerEnter}

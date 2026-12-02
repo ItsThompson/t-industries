@@ -1,27 +1,35 @@
 <script lang="ts">
     import { base } from '$app/paths';
+    import { reducedMotion } from '$lib/motion-preference';
     import { DECORATION_SPRINGS, draggableDecoration } from './drag';
+    import { objectPop } from './reveal';
+
+    export let visible = false;
 
     const objectIds = ['macbook', 'dumbbell', 'beagle', 'brain', 'headphones'] as const;
 </script>
 
 <div class="intro-composition">
-    <div class="opening-objects" aria-hidden="true">
-        {#each objectIds as objectId (objectId)}
-            <img
-                class="decoration {objectId}"
-                use:draggableDecoration={DECORATION_SPRINGS[objectId]}
-                src="{base}/decorations/{objectId}.svg"
-                alt=""
-                width="160"
-                height="160"
-                loading="eager"
-                fetchpriority="low"
-                decoding="async"
-                draggable="false"
-            />
-        {/each}
-    </div>
+    <!-- Replace the container to clear cached transitions and active exits. -->
+    {#key $reducedMotion}
+        <div class="opening-objects" aria-hidden="true">
+            {#each visible ? objectIds : [] as objectId, index (objectId)}
+                <img
+                    class="decoration {objectId}"
+                    use:draggableDecoration={DECORATION_SPRINGS[objectId]}
+                    transition:objectPop={index}
+                    src="{base}/decorations/{objectId}.svg"
+                    alt=""
+                    width="160"
+                    height="160"
+                    loading="eager"
+                    fetchpriority="low"
+                    decoding="async"
+                    draggable="false"
+                />
+            {/each}
+        </div>
+    {/key}
     <slot />
 </div>
 
