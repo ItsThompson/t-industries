@@ -1,12 +1,38 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render } from '@testing-library/svelte';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, waitFor } from '@testing-library/svelte';
 import { MarginObjects } from '..';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe('MarginObjects', () => {
-  it('uses all five remaining preferred drawings in the mobile row order', () => {
+  it('renders no row or drawings by default', () => {
     const { container } = render(MarginObjects);
+    expect(container.querySelector('.margin-objects')).toBeNull();
+    expect(container.querySelectorAll('img')).toHaveLength(0);
+  });
+
+  it('removes hidden drawings and creates fresh ones on the next reveal', async () => {
+    // Keep animation frame timestamps on the same clock that Svelte reads.
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+      window.setTimeout(() => callback(window.performance.now()), 16));
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => window.clearTimeout(id));
+    const view = render(MarginObjects, { props: { visible: true } });
+    const original = view.container.querySelector('img');
+    original?.style.setProperty('--drag-x', '40px');
+    await view.rerender({ visible: false });
+    await waitFor(() => expect(view.container.querySelector('img')).toBeNull(), { timeout: 1500 });
+    await view.rerender({ visible: true });
+    const restored = view.container.querySelector('img');
+    expect(restored).not.toBeNull();
+    expect(restored).not.toBe(original);
+    expect(restored?.style.getPropertyValue('--drag-x')).toBe('');
+  });
+
+  it('uses all five remaining preferred drawings in the mobile row order', () => {
+    const { container } = render(MarginObjects, { props: { visible: true } });
     const images = Array.from(container.querySelectorAll('img'));
 
     expect(images.map((image) => image.getAttribute('src'))).toEqual([
@@ -19,7 +45,7 @@ describe('MarginObjects', () => {
   });
 
   it('lets the browser defer offscreen decoration without any loading script', () => {
-    const { container } = render(MarginObjects);
+    const { container } = render(MarginObjects, { props: { visible: true } });
 
     for (const image of container.querySelectorAll('img')) {
       expect(image.getAttribute('loading')).toBe('lazy');

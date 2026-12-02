@@ -7,11 +7,14 @@ test.beforeEach(async ({ page }) => {
         route.fulfill({ json: ['Design systems', 'Learning science'] }));
 });
 
-test('name is ordinary heading text without a link, focus target, or tooltip', async ({ page }) => {
+test('name is a highlighted toggle in the two-line heading without a link or tooltip', async ({ page }) => {
     await page.goto('/');
     const heading = page.getByRole('heading', { level: 1 });
-    await expect(heading).toContainText('Thompson Tong');
-    await expect(heading.locator('a, button, [tabindex], [role="button"], [aria-describedby], .highlight-band')).toHaveCount(0);
+    const toggle = heading.getByRole('button', { name: 'Thompson Tong', exact: true });
+    await expect(heading.locator('span').first()).toHaveText('Hi, my name is');
+    await expect(toggle).toHaveClass(/highlight-band/);
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(heading.locator('a, [aria-describedby]')).toHaveCount(0);
     await expect(page.locator('.home-content')).toBeVisible();
 });
 
@@ -53,6 +56,9 @@ for (const width of [320, 390, 768, 1024, 1440]) {
         await page.evaluate(() => document.fonts.ready);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
         await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+        await expect(page.locator('.opening-objects .decoration')).toHaveCount(5);
+        await expect(page.locator('.margin-objects')).toHaveCount(0);
+        await page.getByRole('button', { name: 'Thompson Tong', exact: true }).click();
         const decorations = page.locator('.decoration');
         await expect(decorations).toHaveCount(10);
         for (const decoration of await decorations.all()) {

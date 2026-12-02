@@ -54,7 +54,11 @@ function pointer(
 function mount(
   component: typeof OpeningComposition | typeof MarginObjects = OpeningComposition,
 ): HTMLImageElement[] {
-  render(component, { target: page });
+  if (component === MarginObjects) {
+    render(MarginObjects, { target: page, props: { visible: true } });
+  } else {
+    render(component, { target: page });
+  }
   const images = [...page.querySelectorAll('img')];
   for (const image of images) {
     let captured: number | null = null;

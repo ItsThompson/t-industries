@@ -208,6 +208,38 @@ describe('InlinePhrase', () => {
         });
     });
 
+    describe('toggle phrases', () => {
+        it('renders a native button with its controlled state and no tooltip', async () => {
+            const onActivate = vi.fn();
+            const action: PhraseAction = {
+                kind: 'toggle', target: 'drawings', accent: ACCENT,
+                pressed: false, onActivate,
+            };
+            const view = renderPhrase(action);
+            const button = view.getByRole('button');
+            expect(button.getAttribute('type')).toBe('button');
+            expect(button.getAttribute('aria-pressed')).toBe('false');
+            expect(button.hasAttribute('aria-describedby')).toBe(false);
+            expect(view.container.querySelector('[role="tooltip"]')).toBeNull();
+
+            await view.rerender({ action: { ...action, pressed: true } });
+            expect(button.getAttribute('aria-pressed')).toBe('true');
+        });
+
+        it('passes activation to the caller without changing controlled state itself', async () => {
+            const onActivate = vi.fn();
+            const view = renderPhrase({
+                kind: 'toggle', target: 'drawings', accent: ACCENT,
+                pressed: false, onActivate,
+            });
+            const button = view.getByRole('button');
+            const event = new MouseEvent('click', { bubbles: true });
+            await fireEvent(button, event);
+            expect(onActivate).toHaveBeenCalledExactlyOnceWith(event, button);
+            expect(button.getAttribute('aria-pressed')).toBe('false');
+        });
+    });
+
     describe('a phrase with no card', () => {
         function cardless(props: { onActivate?: Activate } = {}): PhraseAction {
             return {

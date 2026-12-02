@@ -73,18 +73,25 @@ describe('home', () => {
     expect(headings[0].textContent).toContain(BIO_NAME);
   });
 
-  it('renders the name as ordinary heading text without an action or tooltip', () => {
-    const { container } = renderPage();
+  it('renders the name as a highlighted toggle without a link or tooltip', () => {
+    const { container, getByRole } = renderPage();
     const heading = container.querySelector('h1')!;
+    const toggle = getByRole('button', { name: BIO_NAME });
     expect(heading.textContent).toContain(BIO_NAME);
-    expect(heading.querySelector('a, button, [tabindex], [aria-describedby], [role="tooltip"]')).toBeNull();
-    expect(heading.querySelector('.highlight-band')).toBeNull();
+    expect(heading.querySelector('a, [aria-describedby], [role="tooltip"]')).toBeNull();
+    expect(heading.querySelector('.highlight-band')).toBe(toggle);
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(container.querySelector('.margin-objects')).toBeNull();
     expect(container.querySelector('[role="tooltip"]')?.textContent).not.toContain(BIO_NAME);
   });
 
-  it('frames the heading with five objects and places five more after the bio', () => {
-    const { container } = renderPage(PROJECTS);
+  it('keeps the opening drawings visible and reveals five more after the bio on activation', async () => {
+    const { container, getByRole } = renderPage(PROJECTS);
     const opening = container.querySelector('.intro-composition');
+    expect(container.querySelectorAll('img[src*="/decorations/"]')).toHaveLength(5);
+    const toggle = getByRole('button', { name: BIO_NAME });
+    await fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
     const margins = container.querySelector('.margin-objects');
     const bio = projectSentence(container);
     const work = container.querySelector('section h2')?.parentElement;

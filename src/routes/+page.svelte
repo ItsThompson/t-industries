@@ -2,6 +2,7 @@
     import { onMount } from 'svelte';
     import { base } from '$app/paths';
     import { BioDescription } from '../components/bio';
+    import { InlinePhrase } from '../components/inline-phrase';
     import { Seo } from '../components/seo';
     import { OpeningComposition, MarginObjects } from '../components/decorations';
     import { SocialRow } from '../components/social-row';
@@ -24,6 +25,7 @@
 
     let workArrow: WorkArrow;
     let markedId: string | null = null;
+    let showMarginObjects = false;
 
     function handleWorkJump(id: BioWorkId, trigger: HTMLElement, event: MouseEvent): void {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -72,7 +74,13 @@
         <OpeningComposition>
             <h1 class="intro-heading text-4xl font-medium leading-tight tracking-[-0.012em]">
                 <span class="block font-normal text-muted">Hi, my name is</span>
-                Thompson Tong
+                <InlinePhrase action={{
+                    kind: 'toggle',
+                    target: 'margin-objects',
+                    accent: ACCENTS.primary,
+                    pressed: showMarginObjects,
+                    onActivate: () => { showMarginObjects = !showMarginObjects; },
+                }}>Thompson Tong</InlinePhrase>
             </h1>
         </OpeningComposition>
 
@@ -99,7 +107,7 @@
             {/if}
         </div>
 
-        <MarginObjects />
+        <MarginObjects visible={showMarginObjects} />
 
         <section>
             <h2

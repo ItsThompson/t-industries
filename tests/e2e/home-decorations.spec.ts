@@ -1,0 +1,137 @@
+import { expect, test } from '@playwright/test';
+import { RND_API_ENDPOINT } from '../../src/lib/current-interests/constants';
+
+test.beforeEach(async ({ page }) => {
+    await page.route(RND_API_ENDPOINT, route =>
+        route.fulfill({ json: ['Design systems', 'Learning science'] }));
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+});
+
+test('name toggles all five drawings with native keyboard controls and resets on reload', async ({ page }) => {
+    const toggle = page.getByRole('button', { name: 'Thompson Tong', exact: true });
+    const objects = page.locator('.margin-objects img');
+    await expect(objects).toHaveCount(0);
+    await expect(page.locator('.opening-objects img')).toHaveCount(5);
+
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(objects).toHaveCount(5);
+    await expect.poll(() => objects.first().evaluate(image => image.getAnimations().length)).toBe(0);
+    await page.keyboard.press('Space');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(objects).toHaveCount(0);
+    await expect(toggle).toBeFocused();
+
+    await toggle.click();
+    await expect(objects).toHaveCount(5);
+    await page.reload();
+    await expect(objects).toHaveCount(0);
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('drawings grow in a stagger, overshoot, and jiggle while the mobile row expands smoothly', async ({ page }) => {
+    const toggle = page.getByRole('button', { name: 'Thompson Tong', exact: true });
+    const row = page.locator('.margin-objects');
+    await toggle.click();
+    const samples = await row.evaluate(element => {
+        const images = [...element.querySelectorAll('img')];
+        const animations = images.map(image => image.getAnimations()[0]);
+        if (animations.some(animation => !animation)) throw new Error('Missing reveal animation');
+        for (const animation of [...animations, ...element.getAnimations()]) {
+            animation.pause();
+            animation.currentTime = 100;
+        }
+        const firstTransform = getComputedStyle(images[0]).transform;
+        const lastTransform = getComputedStyle(images[4]).transform;
+        const rowHeight = element.getBoundingClientRect().height;
+        const finalHeight = images[0].getBoundingClientRect().width;
+        for (const animation of animations) animation.currentTime = 400;
+        const middle = getComputedStyle(images[0]);
+        const matrix = new DOMMatrix(middle.transform);
+        const result = {
+            firstScale: Math.hypot(new DOMMatrix(firstTransform).a, new DOMMatrix(firstTransform).b),
+            lastScale: Math.hypot(new DOMMatrix(lastTransform).a, new DOMMatrix(lastTransform).b),
+            overshoot: Math.hypot(matrix.a, matrix.b),
+            jiggle: Number.parseFloat(middle.rotate),
+            rowHeight,
+            finalHeight,
+            isRow: getComputedStyle(element).position === 'static',
+        };
+        for (const animation of [...animations, ...element.getAnimations()]) animation.play();
+        return result;
+    });
+    expect(samples.firstScale).toBeGreaterThan(samples.lastScale);
+    expect(samples.lastScale).toBeLessThan(0.01);
+    expect(samples.overshoot).toBeGreaterThan(1);
+    expect(Math.abs(samples.jiggle)).toBeGreaterThan(0.1);
+    if (samples.isRow) {
+        expect(samples.rowHeight).toBeGreaterThan(0);
+        expect(samples.rowHeight).toBeLessThan(samples.finalHeight);
+    }
+});
+
+test('rapid toggles reverse the current reveal and exit without duplicating drawings', async ({ page }) => {
+    const toggle = page.getByRole('button', { name: 'Thompson Tong', exact: true });
+    const objects = page.locator('.margin-objects img');
+    await toggle.click();
+    await expect(objects).toHaveCount(5);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(objects).toHaveCount(5);
+    await expect.poll(() => objects.last().evaluate(image => image.getAnimations().length)).toBe(0);
+    await expect(objects.first()).toBeVisible();
+    await toggle.click();
+    await expect(objects).toHaveCount(0);
+});
+
+test('hidden mobile drawings take no space and hiding restores the Work position', async ({ page }) => {
+    test.skip(page.viewportSize()!.width > 1080, 'The desktop drawings sit outside the text column');
+    const work = page.getByRole('heading', { name: 'Work', exact: true });
+    const initialTop = await work.evaluate(element => element.getBoundingClientRect().top + window.scrollY);
+    const toggle = page.getByRole('button', { name: 'Thompson Tong', exact: true });
+    await toggle.click();
+    await expect.poll(() => page.locator('.margin-objects').evaluate(element => element.getAnimations().length)).toBe(0);
+    const expandedTop = await work.evaluate(element => element.getBoundingClientRect().top + window.scrollY);
+    expect(expandedTop).toBeGreaterThan(initialTop + 30);
+    await toggle.click();
+    await expect(page.locator('.margin-objects')).toHaveCount(0);
+    expect(await work.evaluate(element => element.getBoundingClientRect().top + window.scrollY)).toBeCloseTo(initialTop, 0);
+});
+
+test('a complete hide resets dragged desktop drawings to their original positions', async ({ page }) => {
+    test.skip(page.viewportSize()!.width <= 1080, 'Dragging is desktop-only');
+    const toggle = page.getByRole('button', { name: 'Thompson Tong', exact: true });
+    await toggle.click();
+    const skateboard = page.locator('.margin-objects .skateboard');
+    await expect.poll(() => skateboard.evaluate(image => image.getAnimations().length)).toBe(0);
+    const original = await skateboard.boundingBox();
+    if (!original) throw new Error('Skateboard is missing');
+    await page.mouse.move(original.x + original.width / 2, original.y + original.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(original.x + original.width / 2 + 60, original.y + original.height / 2 + 20, { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(() => skateboard.evaluate(image => Number.parseFloat((image as HTMLElement).style.getPropertyValue('--drag-x')))).toBeGreaterThan(40);
+    await toggle.click();
+    await expect(skateboard).toHaveCount(0);
+    await toggle.click();
+    await expect.poll(() => skateboard.evaluate(image => image.getAnimations().length)).toBe(0);
+    const restored = await skateboard.boundingBox();
+    if (!restored) throw new Error('Skateboard is missing after reveal');
+    expect(restored.x).toBeCloseTo(original.x, 0);
+    expect(restored.y).toBeCloseTo(original.y, 0);
+});
+
+test('reduced motion reveals and hides without scale, rotation, or layout animations', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const toggle = page.getByRole('button', { name: 'Thompson Tong', exact: true });
+    await toggle.click();
+    await expect(page.locator('.margin-objects img')).toHaveCount(5);
+    await expect.poll(() => page.locator('.margin-objects').evaluate(element =>
+        element.getAnimations({ subtree: true }).filter(animation => animation.playState === 'running').length)).toBe(0);
+    await toggle.click();
+    await expect(page.locator('.margin-objects')).toHaveCount(0);
+});

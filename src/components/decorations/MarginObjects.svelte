@@ -1,26 +1,32 @@
 <script lang="ts">
     import { base } from '$app/paths';
     import { DECORATION_SPRINGS, draggableDecoration } from './drag';
+    import { objectPop, rowReveal } from './reveal';
+
+    export let visible = false;
 
     const objectIds = ['skateboard', 'fidget-cube', 'rubiks-cube', 'electric-guitar', 'keyboard'] as const;
 </script>
 
-<div class="margin-objects" aria-hidden="true">
-    {#each objectIds as objectId (objectId)}
-        <img
-            class="decoration {objectId}"
-            use:draggableDecoration={DECORATION_SPRINGS[objectId]}
-            src="{base}/decorations/{objectId}.svg"
-            alt=""
-            width="160"
-            height="160"
-            loading="lazy"
-            fetchpriority="low"
-            decoding="async"
-            draggable="false"
-        />
-    {/each}
-</div>
+{#if visible}
+    <div class="margin-objects" aria-hidden="true" transition:rowReveal>
+        {#each objectIds as objectId, index (objectId)}
+            <img
+                class="decoration {objectId}"
+                use:draggableDecoration={DECORATION_SPRINGS[objectId]}
+                transition:objectPop|global={index}
+                src="{base}/decorations/{objectId}.svg"
+                alt=""
+                width="160"
+                height="160"
+                loading="lazy"
+                fetchpriority="low"
+                decoding="async"
+                draggable="false"
+            />
+        {/each}
+    </div>
+{/if}
 
 <style>
     .margin-objects {
