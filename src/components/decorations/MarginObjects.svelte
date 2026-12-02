@@ -7,7 +7,7 @@
 
     export let visible = false;
 
-    const objectIds = ['skateboard', 'fidget-cube', 'rubiks-cube', 'electric-guitar', 'keyboard'] as const;
+    const objectIds = ['skateboard', 'fidget-cube', 'rubiks-cube', 'electric-guitar', 'keyboard', 'headphones'] as const;
 </script>
 
 <div
@@ -60,6 +60,7 @@
         transform: rotate(var(--tilt));
     }
 
+    .headphones { left: calc(50% + 402px); top: 20%; --size: 110px; --tilt: -12deg; }
     .skateboard { left: calc(50% - 522px); top: 28%; --size: 130px; --tilt: -5deg; }
     .fidget-cube { left: calc(50% + 395px); top: 45%; --size: 115px; --tilt: -10deg; }
     .rubiks-cube { left: calc(50% - 521px); top: 60%; --size: 116px; --tilt: 10deg; }
@@ -88,11 +89,12 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
+            padding-inline: 12px;
         }
 
         img {
             position: static;
-            width: calc((100% - 48px) / 5);
+            width: calc((100% - 60px) / 6);
             max-width: 116px;
         }
     }

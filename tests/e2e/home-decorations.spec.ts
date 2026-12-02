@@ -171,7 +171,7 @@ for (const group of ["opening-objects", "margin-objects"]) {
         animation.currentTime = 100;
       }
       const firstTransform = getComputedStyle(images[0]).transform;
-      const lastTransform = getComputedStyle(images[4]).transform;
+      const lastTransform = getComputedStyle(images[images.length - 1]).transform;
       const rowHeight = element.getBoundingClientRect().height;
       const finalHeight = images[0].getBoundingClientRect().width;
       for (const animation of animations) animation.currentTime = 400;

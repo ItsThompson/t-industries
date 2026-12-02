@@ -403,9 +403,8 @@ describe('desktop decoration interactions', () => {
   });
 
   it('gives a laptop a slower response than headphones', () => {
-    const images = mount();
-    const laptop = images[0];
-    const headphones = images[4];
+    const [laptop] = mount(OpeningComposition);
+    const headphones = mount(MarginObjects).find((image) => image.classList.contains('headphones'))!;
     drag(laptop, 300, 0);
     drag(headphones, 300, 0);
     advanceFrames(6);

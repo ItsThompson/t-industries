@@ -38,12 +38,17 @@
   background-color: rgba(var(--band), var(--band-alpha-hover));
 }
 
+.highlight-band.inline-link,
 .highlight-band.work-link,
 .highlight-band.page-link {
   text-decoration-line: underline;
   text-decoration-color: rgb(var(--band));
   text-decoration-thickness: 2px;
   text-underline-offset: var(--space-link-underline);
+}
+
+.highlight-band.inline-link {
+  cursor: pointer;
 }
 
 .highlight-band.work-link::after,
