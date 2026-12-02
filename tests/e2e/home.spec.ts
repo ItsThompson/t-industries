@@ -48,6 +48,20 @@ test('home retains biography, work summaries, projects, interests, and social de
     }
 });
 
+test('portrait resizes with the viewport between 120px and 200px without reloading', async ({ page }) => {
+    await page.goto('/');
+    const portrait = page.getByRole('img', { name: 'Thompson Tong', exact: true });
+
+    for (const width of [320, 600, 720, 768, 1000, 1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        const expectedSize = Math.min(200, Math.max(120, width * 0.2));
+        await expect.poll(async () => (await portrait.boundingBox())?.width).toBeCloseTo(expectedSize, 1);
+        const bounds = (await portrait.boundingBox())!;
+        expect(bounds.height).toBeCloseTo(expectedSize, 1);
+        await expect(portrait).toHaveCSS('border-radius', '50%');
+    }
+});
+
 for (const width of [320, 390, 768, 1024, 1440]) {
     test(`home content and artwork fit at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
@@ -55,7 +69,19 @@ for (const width of [320, 390, 768, 1024, 1440]) {
         await page.goto('/');
         await page.evaluate(() => document.fonts.ready);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-        await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+        const heading = page.getByRole('heading', { level: 1 });
+        const portrait = page.getByRole('img', { name: 'Thompson Tong', exact: true });
+        await expect(heading).toBeInViewport();
+        await expect(portrait).toBeVisible();
+        await expect(portrait).toHaveCSS('border-radius', '50%');
+        await expect(portrait).toHaveCSS('object-fit', 'cover');
+        const portraitBox = (await portrait.boundingBox())!;
+        const expectedPortraitSize = Math.min(200, Math.max(120, width * 0.2));
+        expect(portraitBox.width).toBeCloseTo(expectedPortraitSize, 1);
+        expect(portraitBox.height).toBeCloseTo(expectedPortraitSize, 1);
+        const headingBox = (await heading.boundingBox())!;
+        expect(headingBox.y - portraitBox.y - portraitBox.height).toBeCloseTo(16, 0);
+        expect(portraitBox.x + portraitBox.width / 2).toBeCloseTo(headingBox.x + headingBox.width / 2, 0);
         await expect(page.getByText('click me', { exact: true })).toBeInViewport();
         const hintArrow = page.locator('.name-hint img');
         await expect(hintArrow).toHaveAttribute('src', /\/name-hint-arrow\.svg$/);
@@ -67,6 +93,33 @@ for (const width of [320, 390, 768, 1024, 1440]) {
         await page.getByRole('button', { name: 'Thompson Tong', exact: true }).click();
         const decorations = page.locator('.decoration');
         await expect(decorations).toHaveCount(10);
+        await expect(portrait).toBeVisible();
+        expect(await portrait.boundingBox()).toEqual(portraitBox);
+        const headphones = page.locator('.margin-objects .headphones');
+        await expect(headphones).toHaveCount(1);
+        if (width > 1080) {
+            const headphonesBox = (await headphones.boundingBox())!;
+            const contentBox = (await page.locator('.home-content').boundingBox())!;
+            expect(headphonesBox.x).toBeGreaterThan(contentBox.x + contentBox.width);
+        }
+        const marginRow = page.locator('.margin-objects-content');
+        if (width <= 1080) {
+            const rowBox = (await marginRow.boundingBox())!;
+            expect(rowBox.width).toBeLessThanOrEqual(width);
+            for (const drawing of await marginRow.locator('.decoration').all()) {
+                const drawingBox = (await drawing.boundingBox())!;
+                expect(drawingBox.x).toBeGreaterThanOrEqual(rowBox.x);
+                expect(drawingBox.x + drawingBox.width).toBeLessThanOrEqual(rowBox.x + rowBox.width);
+            }
+        }
+        for (const decoration of await page.locator('.opening-objects .decoration').all()) {
+            const drawingBox = (await decoration.boundingBox())!;
+            const overlapsPortrait = drawingBox.x < portraitBox.x + portraitBox.width &&
+                drawingBox.x + drawingBox.width > portraitBox.x &&
+                drawingBox.y < portraitBox.y + portraitBox.height &&
+                drawingBox.y + drawingBox.height > portraitBox.y;
+            expect(overlapsPortrait).toBe(false);
+        }
         for (const decoration of await decorations.all()) {
             await decoration.scrollIntoViewIfNeeded();
             await expect.poll(() => decoration.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);

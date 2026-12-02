@@ -74,7 +74,7 @@ describe('site interactions', () => {
         expect(declarationsFor('.highlight-band:hover')['background-color']).toBe('rgba(var(--band), var(--band-alpha-hover))');
     });
 
-    it.each(['work-link', 'page-link'])('underlines %s before hover without changing text color', className => {
+    it.each(['inline-link', 'work-link', 'page-link'])('underlines %s before hover without changing text color', className => {
         const treatment = resolvedTreatment(`.highlight-band.${className}`);
 
         expect(treatment).toMatchObject({
@@ -84,6 +84,16 @@ describe('site interactions', () => {
             'text-underline-offset': '3px',
         });
         expect(treatment.color).toBeUndefined();
+    });
+
+    it('keeps underline-only links clickable without changing text or underline color on hover and focus', () => {
+        expect(resolvedTreatment('.highlight-band.inline-link').cursor).toBe('pointer');
+        for (const state of [':hover', ':focus-visible']) {
+            const treatment = resolvedTreatment(`.highlight-band.inline-link${state}`);
+            expect(treatment.color).toBeUndefined();
+            expect(treatment['text-decoration-color']).toBeUndefined();
+        }
+        expect(declarationsFor('.highlight-band.inline-link::after')).toEqual({});
     });
 
     it('adds a decorative downward arrow that stays with the preceding word', () => {

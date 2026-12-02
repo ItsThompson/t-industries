@@ -31,7 +31,7 @@ describe('MarginObjects', () => {
     expect(restored?.style.getPropertyValue('--drag-x')).toBe('');
   });
 
-  it('uses all five remaining preferred drawings in the mobile row order', () => {
+  it('includes headphones in the six margin drawings in mobile row order', () => {
     const { container } = render(MarginObjects, { props: { visible: true } });
     const images = Array.from(container.querySelectorAll('img'));
 
@@ -41,6 +41,7 @@ describe('MarginObjects', () => {
       '/decorations/rubiks-cube.svg',
       '/decorations/electric-guitar.svg',
       '/decorations/keyboard.svg',
+      '/decorations/headphones.svg',
     ]);
   });
 

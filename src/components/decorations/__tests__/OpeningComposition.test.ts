@@ -12,7 +12,7 @@ describe('OpeningComposition', () => {
     expect(container.querySelectorAll('img')).toHaveLength(0);
   });
 
-  it('uses the five preferred drawings around the introduction when visible', () => {
+  it('keeps four drawings around the introduction without headphones', () => {
     const { container } = render(OpeningComposition, { props: { visible: true } });
     const images = Array.from(container.querySelectorAll('img'));
 
@@ -21,7 +21,6 @@ describe('OpeningComposition', () => {
       '/decorations/dumbbell.svg',
       '/decorations/beagle.svg',
       '/decorations/brain.svg',
-      '/decorations/headphones.svg',
     ]);
   });
 

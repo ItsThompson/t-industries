@@ -9,6 +9,7 @@
     import { WorkArrow } from '../components/work-arrow';
     import { WorkEntry } from '../components/work-entry';
     import { CurrentInterests } from '../components/current-interests';
+    import { InlinePhrase } from '../components/inline-phrase';
     import { captureEthosNavigation } from '../components/ethos-board';
     import type { BioWorkId } from '../components/bio';
     import { ACCENTS } from '$lib/accents';
@@ -16,7 +17,6 @@
     import { ETHOS_ITEMS } from '$lib/ethos';
     import { experienceAnchorId, highlights } from '$lib/experiences';
     import { projectPageUrl } from '$lib/github';
-    import { highlightBandStyle } from '$lib/highlight-style';
     import { proseSeparatorAfter } from '$lib/prose';
     import { EXPERIENCE_PATH, ETHOS_PATH } from '$lib/routes';
     import type { PageData } from './$types';
@@ -72,13 +72,23 @@
 <div data-decoration-page class="relative isolate min-h-dvh font-outfit text-ink">
     <div class="home-content mx-auto max-w-3xl px-6">
         <OpeningComposition visible={showDecorations}>
-            <h1 class="intro-heading text-4xl font-medium leading-tight tracking-[-0.012em]">
-                <span class="block font-normal text-muted">Hi, my name is</span>
-                <NameToggle
-                    pressed={showDecorations}
-                    onToggle={() => { showDecorations = !showDecorations; }}
+            <div class="intro-identity">
+                <img
+                    class="intro-portrait"
+                    src="https://avatars.githubusercontent.com/itsthompson"
+                    alt="Thompson Tong"
+                    width="120"
+                    height="120"
+                    decoding="async"
                 />
-            </h1>
+                <h1 class="intro-heading text-4xl font-medium leading-tight tracking-[-0.012em]">
+                    <span class="block font-normal text-muted">Hi, my name is</span>
+                    <NameToggle
+                        pressed={showDecorations}
+                        onToggle={() => { showDecorations = !showDecorations; }}
+                    />
+                </h1>
+            </div>
         </OpeningComposition>
 
         <div class="home-text space-y-4">
@@ -130,11 +140,16 @@
             </h2>
             <p class="body-copy">
                 My objective function optimizes for
-                {#each ETHOS_ITEMS as item, index}<a
-                        href={highlightHref(ETHOS_PATH, item.id)}
-                        on:click={captureEthosNavigation}
-                        class="highlight-band"
-                        style={highlightBandStyle(ACCENTS.primary)}>{item.title.toLowerCase()}</a
+                {#each ETHOS_ITEMS as item, index}<InlinePhrase
+                        action={{
+                            kind: 'navigate',
+                            target: item.id,
+                            accent: ACCENTS.primary,
+                            href: highlightHref(ETHOS_PATH, item.id),
+                            onActivate: captureEthosNavigation,
+                            card: { label: item.title, note: 'Click to read more.' },
+                        }}
+                        class="inline-link">{item.title.toLowerCase()}</InlinePhrase
                     >{proseSeparatorAfter(index, ETHOS_ITEMS.length)}{/each}.
             </p>
         </section>
@@ -156,9 +171,24 @@
         z-index: 2;
     }
 
-    .intro-heading {
+    .intro-identity {
         position: relative;
         z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .intro-portrait {
+        width: clamp(120px, 20vw, 200px);
+        height: auto;
+        aspect-ratio: 1;
+        border-radius: 50% !important;
+        object-fit: cover;
+    }
+
+    .intro-heading {
         max-width: 370px;
         text-align: center;
     }

@@ -6,7 +6,7 @@
 
     export let visible = false;
 
-    const objectIds = ['macbook', 'dumbbell', 'beagle', 'brain', 'headphones'] as const;
+    const objectIds = ['macbook', 'dumbbell', 'beagle', 'brain'] as const;
 </script>
 
 <div class="intro-composition">
@@ -62,15 +62,13 @@
     .dumbbell { right: 0; bottom: 13px; --size: 148px; --tilt: -24deg; }
     .beagle { right: 4%; top: 12px; --size: 126px; --tilt: 12deg; }
     .brain { left: 4%; bottom: 12px; --size: 112px; --tilt: 14deg; }
-    .headphones { left: calc(50% - 49px); top: -14px; --size: 98px; --tilt: -12deg; }
 
     @media (max-width: 720px) {
-        .intro-composition { min-height: 350px; }
+        .intro-composition { min-height: 440px; }
         .opening-objects { inset: 0; }
-        .macbook { left: -5px; top: 20px; --size: 108px; }
+        .macbook { left: -5px; top: 0; --size: 100px; }
         .beagle { right: 0; top: 11px; --size: 94px; }
         .brain { left: 3%; bottom: 15px; --size: 88px; }
         .dumbbell { right: 0; bottom: 4px; --size: 112px; }
-        .headphones { left: calc(50% - 38px); top: 0; --size: 76px; }
     }
 </style>
