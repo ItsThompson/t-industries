@@ -53,8 +53,9 @@ describe('experiences', () => {
 		expect(endMonths).toEqual([...endMonths].sort().reverse());
 	});
 
-	it('first entry is Amazon (Veeqo) as the most recent role', () => {
+	it('first entry is the most recent Amazon (Veeqo) role', () => {
 		expect(experiences[0].company).toBe('Amazon (Veeqo)');
+		expect(experiences[0].role).toBe('Software Engineer');
 		expect(experiences[0].endMonthIso).toBe('2026-09');
 	});
 

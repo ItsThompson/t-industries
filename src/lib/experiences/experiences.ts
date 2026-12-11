@@ -6,7 +6,7 @@ export const experiences: Experience[] = [
     id: "amazon",
     accent: ACCENTS.amazon,
     company: "Amazon (Veeqo)",
-    role: "Front-End Engineer",
+    role: "Software Engineer",
     startMonthIso: "2025-09",
     endMonthIso: "2026-09",
     highlight: true,
